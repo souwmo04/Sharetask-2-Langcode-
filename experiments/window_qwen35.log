@@ -1,0 +1,41 @@
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files: 100%|██████████| 2/2 [00:00<?, ?it/s]
+The fast path is not available because one of the required library is not installed. Falling back to torch implementation. To install follow https://github.com/fla-org/flash-linear-attention#installation and https://github.com/Dao-AILab/causal-conv1d
+Loading weights:   0%|          | 0/426 [00:00<?, ?it/s]Loading weights:   0%|          | 1/426 [00:00<06:15,  1.13it/s]Loading weights:   2%|▏         | 8/426 [00:00<00:39, 10.66it/s]Loading weights:   3%|▎         | 13/426 [00:01<00:24, 17.07it/s]Loading weights:   6%|▌         | 25/426 [00:01<00:11, 36.31it/s]Loading weights:   8%|▊         | 33/426 [00:01<00:08, 44.62it/s]Loading weights:  10%|▉         | 41/426 [00:01<00:07, 48.43it/s]Loading weights:  11%|█▏        | 48/426 [00:01<00:08, 46.75it/s]Loading weights:  15%|█▍        | 62/426 [00:01<00:05, 66.09it/s]Loading weights:  17%|█▋        | 71/426 [00:01<00:05, 67.04it/s]Loading weights:  19%|█▊        | 79/426 [00:01<00:04, 69.97it/s]Loading weights:  21%|██        | 89/426 [00:02<00:04, 77.22it/s]Loading weights:  23%|██▎       | 98/426 [00:02<00:04, 67.07it/s]Loading weights:  25%|██▍       | 106/426 [00:02<00:05, 63.85it/s]Loading weights:  28%|██▊       | 118/426 [00:02<00:04, 74.24it/s]Loading weights:  30%|███       | 128/426 [00:02<00:03, 80.18it/s]Loading weights:  32%|███▏      | 137/426 [00:02<00:03, 75.21it/s]Loading weights:  34%|███▍      | 146/426 [00:02<00:03, 78.21it/s]Loading weights:  36%|███▋      | 155/426 [00:03<00:04, 62.70it/s]Loading weights:  39%|███▉      | 167/426 [00:03<00:03, 74.63it/s]Loading weights:  41%|████▏     | 176/426 [00:03<00:03, 69.79it/s]Loading weights:  43%|████▎     | 185/426 [00:03<00:03, 74.51it/s]Loading weights:  46%|████▌     | 195/426 [00:03<00:02, 77.41it/s]Loading weights:  48%|████▊     | 204/426 [00:03<00:03, 64.06it/s]Loading weights:  50%|████▉     | 212/426 [00:03<00:03, 63.27it/s]Loading weights:  53%|█████▎    | 224/426 [00:03<00:02, 73.64it/s]Loading weights:  55%|█████▍    | 234/426 [00:04<00:02, 79.03it/s]Loading weights:  57%|█████▋    | 243/426 [00:04<00:02, 74.46it/s]Loading weights:  59%|█████▉    | 251/426 [00:04<00:02, 75.74it/s]Loading weights:  61%|██████    | 259/426 [00:04<00:03, 51.73it/s]Loading weights:  64%|██████▍   | 273/426 [00:04<00:02, 68.80it/s]Loading weights:  66%|██████▌   | 282/426 [00:04<00:02, 55.75it/s]Loading weights:  68%|██████▊   | 290/426 [00:05<00:02, 56.13it/s]Loading weights:  70%|██████▉   | 297/426 [00:05<00:02, 44.41it/s]Loading weights:  71%|███████   | 303/426 [00:05<00:02, 45.07it/s]Loading weights:  73%|███████▎  | 309/426 [00:05<00:02, 44.14it/s]Loading weights:  74%|███████▎  | 314/426 [00:05<00:02, 43.33it/s]Loading weights:  77%|███████▋  | 327/426 [00:05<00:01, 60.32it/s]Loading weights:  78%|███████▊  | 334/426 [00:05<00:01, 58.02it/s]Loading weights:  81%|████████  | 344/426 [00:06<00:01, 66.29it/s]Loading weights:  83%|████████▎ | 354/426 [00:06<00:00, 72.04it/s]Loading weights:  85%|████████▍ | 362/426 [00:06<00:01, 63.21it/s]Loading weights:  87%|████████▋ | 369/426 [00:06<00:01, 55.08it/s]Loading weights:  89%|████████▉ | 380/426 [00:06<00:00, 65.80it/s]Loading weights:  91%|█████████ | 388/426 [00:06<00:00, 60.76it/s]Loading weights:  93%|█████████▎| 397/426 [00:06<00:00, 62.90it/s]Loading weights:  96%|█████████▌| 407/426 [00:07<00:00, 64.91it/s]Loading weights:  97%|█████████▋| 414/426 [00:07<00:00, 54.48it/s]Loading weights:  99%|█████████▊| 420/426 [00:07<00:00, 51.15it/s]Loading weights: 100%|██████████| 426/426 [00:07<00:00, 56.77it/s]
+[1mQwen3_5ForSequenceClassification LOAD REPORT[0m from: Qwen/Qwen3.5-4B
+Key                                                | Status     | 
+---------------------------------------------------+------------+-
+model.visual.merger.linear_fc1.weight              | UNEXPECTED | 
+model.visual.blocks.{0...23}.norm2.bias            | UNEXPECTED | 
+model.visual.blocks.{0...23}.mlp.linear_fc2.weight | UNEXPECTED | 
+model.visual.blocks.{0...23}.attn.qkv.bias         | UNEXPECTED | 
+model.visual.blocks.{0...23}.norm1.bias            | UNEXPECTED | 
+model.visual.blocks.{0...23}.attn.qkv.weight       | UNEXPECTED | 
+model.visual.blocks.{0...23}.attn.proj.weight      | UNEXPECTED | 
+model.visual.blocks.{0...23}.attn.proj.bias        | UNEXPECTED | 
+model.visual.blocks.{0...23}.mlp.linear_fc1.weight | UNEXPECTED | 
+model.visual.blocks.{0...23}.mlp.linear_fc1.bias   | UNEXPECTED | 
+model.visual.blocks.{0...23}.mlp.linear_fc2.bias   | UNEXPECTED | 
+model.visual.blocks.{0...23}.norm1.weight          | UNEXPECTED | 
+model.visual.blocks.{0...23}.norm2.weight          | UNEXPECTED | 
+model.visual.pos_embed.weight                      | UNEXPECTED | 
+model.visual.merger.norm.bias                      | UNEXPECTED | 
+model.visual.merger.norm.weight                    | UNEXPECTED | 
+model.visual.patch_embed.proj.bias                 | UNEXPECTED | 
+model.visual.merger.linear_fc2.weight              | UNEXPECTED | 
+model.visual.patch_embed.proj.weight               | UNEXPECTED | 
+model.visual.merger.linear_fc2.bias                | UNEXPECTED | 
+model.visual.merger.linear_fc1.bias                | UNEXPECTED | 
+score.weight                                       | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+dev: 622 of 10000 prompts exceed 512 tokens -> 6630 views to score
+`use_return_dict` is deprecated! Use `return_dict` instead!
+  scored in 1938s, peak 5.85 GB
+  head+tail vs saved P(U): max diff 0.0063, mean 0.00003; label flips at 0.5: 1
+  wrote E:\langcode task2\preds\qwen35_4b_qlora_r16\dev_windows.csv
+devtest: 652 of 10000 prompts exceed 512 tokens -> 6629 views to score
+  scored in 1935s, peak 5.85 GB
+  head+tail vs saved P(U): max diff 0.0008, mean 0.00000; label flips at 0.5: 0
+  wrote E:\langcode task2\preds\qwen35_4b_qlora_r16\devtest_windows.csv

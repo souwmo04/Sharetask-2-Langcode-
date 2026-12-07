@@ -253,6 +253,20 @@ Run `qwen35_4b_qlora_r16` used the fla kernels, ran 2 epochs in one schedule wit
 
 Equal weights were kept: no tuning, and within 0.02 of the best. New reference zip: `dev92.38__qwen35_gemma3_qwen3-winstack_1-1-1__devtest.zip`.
 
+### Window pooling for Qwen3.5-4B (Dec 8)
+- `window_qwen35.log`: 622 long prompts in dev (6,630 views) and 652 in dev-test (6,629 views), 32 min per split, 5.85 GB peak. The head+tail view reproduces the saved P(U): 1 label flip in dev, 0 in dev-test.
+- Fixed rules hurt again: max 87.92, mean 89.98, ht_max_avg 91.12, against 91.46 for head+tail.
+- The learned combiner (`qwen35_4b_qlora_r16_winstack`, 5-fold OOF on dev) helps:
+
+  | Measure | Head+tail | Learned combiner |
+  |---|---|---|
+  | Dev J | 91.48 | **92.02** (R_U 96.86, R_S 95.16) |
+  | Long-prompt J | 71.39 | 80.05 |
+  | Halves | | 92.02 / 92.01 |
+
+  As with Qwen3, the "last window" weight is the largest (0.54).
+- In the ensemble: Qwen3.5 with window pooling + Gemma + Qwen3 with window pooling, 1:1:1, gives **92.54** (R_U 97.26, R_S 95.28), halves 92.87 / 92.22. The plain Qwen3.5 version scored 92.38 (92.67 / 92.10). New reference zip: `dev92.54__qwen35-winstack_gemma3_qwen3-winstack_1-1-1__devtest.zip`.
+
 ### Codabench uploads (dev-test phase)
 | Date | File | Dev J (ours) | Dev-test J (Codabench) | Rank |
 |---|---|---|---|---|
