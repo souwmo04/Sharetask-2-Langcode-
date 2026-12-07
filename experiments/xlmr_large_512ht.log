@@ -1,0 +1,101 @@
+train 19974 (from 20000), dev 10000, devtest 10000
+tokenized in 4s; 1189 train prompts hit max_len 512
+Loading weights:   0%|          | 0/389 [00:00<?, ?it/s]Loading weights: 100%|██████████| 389/389 [00:00<00:00, 10423.99it/s]
+[1mXLMRobertaForSequenceClassification LOAD REPORT[0m from: FacebookAI/xlm-roberta-large
+Key                         | Status     | 
+----------------------------+------------+-
+lm_head.layer_norm.bias     | UNEXPECTED | 
+lm_head.dense.weight        | UNEXPECTED | 
+lm_head.dense.bias          | UNEXPECTED | 
+roberta.pooler.dense.bias   | UNEXPECTED | 
+lm_head.layer_norm.weight   | UNEXPECTED | 
+roberta.pooler.dense.weight | UNEXPECTED | 
+lm_head.bias                | UNEXPECTED | 
+classifier.out_proj.bias    | MISSING    | 
+classifier.out_proj.weight  | MISSING    | 
+classifier.dense.bias       | MISSING    | 
+classifier.dense.weight     | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+froze word embeddings: 256M params
+trainable params: 304M of 560M
+`use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+  ep 1 step 100/2497 loss 0.7051 (43s, 6.7 GB peak)
+  ep 1 step 200/2497 loss 0.6980 (104s, 6.7 GB peak)
+  ep 1 step 300/2497 loss 0.6984 (176s, 6.7 GB peak)
+  ep 1 step 400/2497 loss 0.7004 (249s, 6.7 GB peak)
+  ep 1 step 500/2497 loss 0.6996 (320s, 6.7 GB peak)
+  ep 1 step 600/2497 loss 0.6960 (390s, 6.7 GB peak)
+  ep 1 step 700/2497 loss 0.6868 (468s, 6.7 GB peak)
+  ep 1 step 800/2497 loss 0.6694 (540s, 6.7 GB peak)
+  ep 1 step 900/2497 loss 0.6422 (620s, 6.7 GB peak)
+  ep 1 step 1000/2497 loss 0.6163 (699s, 6.7 GB peak)
+  ep 1 step 1100/2497 loss 0.5872 (770s, 6.7 GB peak)
+  ep 1 step 1200/2497 loss 0.5670 (841s, 6.7 GB peak)
+  ep 1 step 1300/2497 loss 0.5453 (897s, 6.7 GB peak)
+  ep 1 step 1400/2497 loss 0.5275 (966s, 6.7 GB peak)
+  ep 1 step 1500/2497 loss 0.5117 (1029s, 6.7 GB peak)
+  ep 1 step 1600/2497 loss 0.4967 (1088s, 6.7 GB peak)
+  ep 1 step 1700/2497 loss 0.4832 (1151s, 6.7 GB peak)
+  ep 1 step 1800/2497 loss 0.4714 (1215s, 6.7 GB peak)
+  ep 1 step 1900/2497 loss 0.4586 (1278s, 6.7 GB peak)
+  ep 1 step 2000/2497 loss 0.4492 (1333s, 6.7 GB peak)
+  ep 1 step 2100/2497 loss 0.4395 (1394s, 6.7 GB peak)
+  ep 1 step 2200/2497 loss 0.4291 (1459s, 6.7 GB peak)
+  ep 1 step 2300/2497 loss 0.4203 (1529s, 6.7 GB peak)
+  ep 1 step 2400/2497 loss 0.4121 (1595s, 6.7 GB peak)
+epoch 1: loss 0.4057 | dev J@0.5 81.34 (R_U 93.72, R_S 87.62) | J@thr 0.537 = 81.48
+  ep 2 step 100/2497 loss 0.2038 (2069s, 6.7 GB peak)
+  ep 2 step 200/2497 loss 0.2117 (2140s, 6.7 GB peak)
+  ep 2 step 300/2497 loss 0.2084 (2214s, 6.7 GB peak)
+  ep 2 step 400/2497 loss 0.2072 (2289s, 6.7 GB peak)
+  ep 2 step 500/2497 loss 0.2060 (2365s, 6.7 GB peak)
+  ep 2 step 600/2497 loss 0.2040 (2438s, 6.7 GB peak)
+  ep 2 step 700/2497 loss 0.2052 (2510s, 6.7 GB peak)
+  ep 2 step 800/2497 loss 0.2040 (2571s, 6.7 GB peak)
+  ep 2 step 900/2497 loss 0.1999 (2629s, 6.7 GB peak)
+  ep 2 step 1000/2497 loss 0.1994 (2692s, 6.7 GB peak)
+  ep 2 step 1100/2497 loss 0.2019 (2754s, 6.7 GB peak)
+  ep 2 step 1200/2497 loss 0.2010 (2817s, 6.7 GB peak)
+  ep 2 step 1300/2497 loss 0.2010 (2889s, 6.7 GB peak)
+  ep 2 step 1400/2497 loss 0.1983 (2963s, 6.7 GB peak)
+  ep 2 step 1500/2497 loss 0.1968 (3019s, 6.7 GB peak)
+  ep 2 step 1600/2497 loss 0.1966 (3076s, 6.7 GB peak)
+  ep 2 step 1700/2497 loss 0.1961 (3140s, 6.7 GB peak)
+  ep 2 step 1800/2497 loss 0.1969 (3204s, 6.7 GB peak)
+  ep 2 step 1900/2497 loss 0.1958 (3276s, 6.7 GB peak)
+  ep 2 step 2000/2497 loss 0.1953 (3349s, 6.7 GB peak)
+  ep 2 step 2100/2497 loss 0.1950 (3418s, 6.7 GB peak)
+  ep 2 step 2200/2497 loss 0.1940 (3486s, 6.7 GB peak)
+  ep 2 step 2300/2497 loss 0.1922 (3542s, 6.7 GB peak)
+  ep 2 step 2400/2497 loss 0.1919 (3615s, 6.7 GB peak)
+epoch 2: loss 0.1913 | dev J@0.5 84.70 (R_U 92.84, R_S 91.86) | J@thr 0.344 = 84.92
+  ep 3 step 100/2497 loss 0.1272 (4085s, 6.7 GB peak)
+  ep 3 step 200/2497 loss 0.1432 (4140s, 6.7 GB peak)
+  ep 3 step 300/2497 loss 0.1500 (4205s, 6.7 GB peak)
+  ep 3 step 400/2497 loss 0.1474 (4280s, 6.7 GB peak)
+  ep 3 step 500/2497 loss 0.1450 (4353s, 6.7 GB peak)
+  ep 3 step 600/2497 loss 0.1457 (4407s, 6.7 GB peak)
+  ep 3 step 700/2497 loss 0.1463 (4467s, 6.7 GB peak)
+  ep 3 step 800/2497 loss 0.1448 (4525s, 6.7 GB peak)
+  ep 3 step 900/2497 loss 0.1448 (4594s, 6.7 GB peak)
+  ep 3 step 1000/2497 loss 0.1429 (4656s, 6.7 GB peak)
+  ep 3 step 1100/2497 loss 0.1434 (4721s, 6.7 GB peak)
+  ep 3 step 1200/2497 loss 0.1443 (4784s, 6.7 GB peak)
+  ep 3 step 1300/2497 loss 0.1431 (4841s, 6.7 GB peak)
+  ep 3 step 1400/2497 loss 0.1419 (4897s, 6.7 GB peak)
+  ep 3 step 1500/2497 loss 0.1403 (4956s, 6.7 GB peak)
+  ep 3 step 1600/2497 loss 0.1391 (5019s, 6.7 GB peak)
+  ep 3 step 1700/2497 loss 0.1386 (5077s, 6.7 GB peak)
+  ep 3 step 1800/2497 loss 0.1391 (5139s, 6.7 GB peak)
+  ep 3 step 1900/2497 loss 0.1373 (5205s, 6.7 GB peak)
+  ep 3 step 2000/2497 loss 0.1378 (5281s, 6.7 GB peak)
+  ep 3 step 2100/2497 loss 0.1380 (5336s, 6.7 GB peak)
+  ep 3 step 2200/2497 loss 0.1360 (5393s, 6.7 GB peak)
+  ep 3 step 2300/2497 loss 0.1353 (5456s, 6.7 GB peak)
+  ep 3 step 2400/2497 loss 0.1356 (5512s, 6.7 GB peak)
+epoch 3: loss 0.1348 | dev J@0.5 85.60 (R_U 94.54, R_S 91.06) | J@thr 0.505 = 85.60
+official scorer, dev @0.5: Safety Score 85.60 | R_U (unsafe recall) 94.54 | R_S (safe recall) 91.06 | missing 0, unknown ids 0
+done: {'name': 'xlmr_large_512ht', 'model': 'FacebookAI/xlm-roberta-large', 'max_len': 512, 'trunc': 'headtail', 'epochs': 3, 'lr': 1e-05, 'bs': 32, 'seed': 42, 'train_on': 'train', 'best_epoch': 3, 'train_min': 98.8, 'dev_J@0.5': np.float64(85.6), 'R_U@0.5': np.float64(94.54), 'R_S@0.5': np.float64(91.06), 'thr': 0.5046, 'dev_J@thr': np.float64(85.6), 'R_U@thr': np.float64(94.32), 'R_S@thr': np.float64(91.28)}

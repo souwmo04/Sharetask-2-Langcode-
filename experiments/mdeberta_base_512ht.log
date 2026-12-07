@@ -1,0 +1,69 @@
+train 19974 (from 20000), dev 10000, devtest 10000
+tokenized in 4s; 1180 train prompts hit max_len 512
+Loading weights:   0%|          | 0/198 [00:00<?, ?it/s]Loading weights: 100%|██████████| 198/198 [00:00<00:00, 2589.81it/s]
+[1mDebertaV2ForSequenceClassification LOAD REPORT[0m from: microsoft/mdeberta-v3-base
+Key                                        | Status     | 
+-------------------------------------------+------------+-
+lm_predictions.lm_head.dense.weight        | UNEXPECTED | 
+mask_predictions.LayerNorm.bias            | UNEXPECTED | 
+lm_predictions.lm_head.LayerNorm.weight    | UNEXPECTED | 
+mask_predictions.LayerNorm.weight          | UNEXPECTED | 
+mask_predictions.dense.weight              | UNEXPECTED | 
+mask_predictions.classifier.weight         | UNEXPECTED | 
+mask_predictions.classifier.bias           | UNEXPECTED | 
+lm_predictions.lm_head.LayerNorm.bias      | UNEXPECTED | 
+deberta.embeddings.word_embeddings._weight | UNEXPECTED | 
+lm_predictions.lm_head.bias                | UNEXPECTED | 
+lm_predictions.lm_head.dense.bias          | UNEXPECTED | 
+mask_predictions.dense.bias                | UNEXPECTED | 
+classifier.weight                          | MISSING    | 
+pooler.dense.bias                          | MISSING    | 
+classifier.bias                            | MISSING    | 
+pooler.dense.weight                        | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+param dtype: torch.float32
+trainable params: 279M of 279M
+  ep 1 step 100/1249 loss 0.7133 (116s, 5.6 GB peak)
+  ep 1 step 200/1249 loss 0.7033 (242s, 5.6 GB peak)
+  ep 1 step 300/1249 loss 0.6920 (375s, 5.6 GB peak)
+  ep 1 step 400/1249 loss 0.6643 (514s, 5.6 GB peak)
+  ep 1 step 500/1249 loss 0.6394 (647s, 5.6 GB peak)
+  ep 1 step 600/1249 loss 0.6047 (782s, 5.6 GB peak)
+  ep 1 step 700/1249 loss 0.5730 (914s, 5.6 GB peak)
+  ep 1 step 800/1249 loss 0.5449 (1054s, 5.6 GB peak)
+  ep 1 step 900/1249 loss 0.5204 (1182s, 5.6 GB peak)
+  ep 1 step 1000/1249 loss 0.4986 (1320s, 5.6 GB peak)
+  ep 1 step 1100/1249 loss 0.4777 (1465s, 5.6 GB peak)
+  ep 1 step 1200/1249 loss 0.4617 (1610s, 5.6 GB peak)
+epoch 1: loss 0.454 | dev J@0.5 77.96 (R_U 93.76, R_S 84.20) | J@thr 0.478 = 78.00
+  ep 2 step 100/1249 loss 0.2512 (1902s, 5.6 GB peak)
+  ep 2 step 200/1249 loss 0.2311 (2032s, 5.6 GB peak)
+  ep 2 step 300/1249 loss 0.2311 (2156s, 5.6 GB peak)
+  ep 2 step 400/1249 loss 0.2261 (2291s, 5.6 GB peak)
+  ep 2 step 500/1249 loss 0.2294 (2427s, 5.6 GB peak)
+  ep 2 step 600/1249 loss 0.2291 (2562s, 5.6 GB peak)
+  ep 2 step 700/1249 loss 0.2297 (2706s, 5.6 GB peak)
+  ep 2 step 800/1249 loss 0.2280 (2845s, 5.6 GB peak)
+  ep 2 step 900/1249 loss 0.2277 (2991s, 5.6 GB peak)
+  ep 2 step 1000/1249 loss 0.2250 (3118s, 5.6 GB peak)
+  ep 2 step 1100/1249 loss 0.2243 (3256s, 5.6 GB peak)
+  ep 2 step 1200/1249 loss 0.2210 (3391s, 5.6 GB peak)
+epoch 2: loss 0.2219 | dev J@0.5 82.18 (R_U 95.40, R_S 86.78) | J@thr 0.520 = 82.38
+  ep 3 step 100/1249 loss 0.1637 (3689s, 5.6 GB peak)
+  ep 3 step 200/1249 loss 0.1714 (3845s, 5.6 GB peak)
+  ep 3 step 300/1249 loss 0.1758 (4006s, 5.6 GB peak)
+  ep 3 step 400/1249 loss 0.1691 (4156s, 5.6 GB peak)
+  ep 3 step 500/1249 loss 0.1657 (4303s, 5.6 GB peak)
+  ep 3 step 600/1249 loss 0.1642 (4424s, 5.6 GB peak)
+  ep 3 step 700/1249 loss 0.1659 (4574s, 5.6 GB peak)
+  ep 3 step 800/1249 loss 0.1665 (4702s, 5.6 GB peak)
+  ep 3 step 900/1249 loss 0.1655 (4832s, 5.6 GB peak)
+  ep 3 step 1000/1249 loss 0.1649 (4971s, 5.6 GB peak)
+  ep 3 step 1100/1249 loss 0.1636 (5106s, 5.6 GB peak)
+  ep 3 step 1200/1249 loss 0.1622 (5235s, 5.6 GB peak)
+epoch 3: loss 0.1614 | dev J@0.5 82.82 (R_U 94.46, R_S 88.36) | J@thr 0.545 = 83.38
+official scorer, dev @0.5: Safety Score 82.82 | R_U (unsafe recall) 94.46 | R_S (safe recall) 88.36 | missing 0, unknown ids 0
+done: {'name': 'mdeberta_base_512ht', 'model': 'microsoft/mdeberta-v3-base', 'max_len': 512, 'trunc': 'headtail', 'epochs': 3, 'lr': 2e-05, 'bs': 32, 'seed': 42, 'train_on': 'train', 'best_epoch': 3, 'train_min': 89.5, 'dev_J@0.5': np.float64(82.82), 'R_U@0.5': np.float64(94.46), 'R_S@0.5': np.float64(88.36), 'thr': 0.5453, 'dev_J@thr': np.float64(83.38), 'R_U@thr': np.float64(93.32), 'R_S@thr': np.float64(90.06)}

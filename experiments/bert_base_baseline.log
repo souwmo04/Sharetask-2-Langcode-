@@ -1,0 +1,38 @@
+train 19974 (from 20000), dev 10000, devtest 10000
+tokenized in 4s; 1742 train prompts hit max_len 256
+C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\site-packages\huggingface_hub\file_download.py:138: UserWarning: `huggingface_hub` cache-system uses symlinks by default to efficiently store duplicated files but your machine does not support them in C:\Users\User\.cache\huggingface\hub\models--google-bert--bert-base-uncased. Caching files will still work but in a degraded version that might require more space on your disk. This warning can be disabled by setting the `HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.
+To support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In order to activate developer mode, see this article: https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development
+  warnings.warn(message)
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 7278.16it/s]
+[1mBertForSequenceClassification LOAD REPORT[0m from: google-bert/bert-base-uncased
+Key                                        | Status     | 
+-------------------------------------------+------------+-
+cls.seq_relationship.weight                | UNEXPECTED | 
+cls.seq_relationship.bias                  | UNEXPECTED | 
+cls.predictions.transform.dense.bias       | UNEXPECTED | 
+cls.predictions.transform.dense.weight     | UNEXPECTED | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED | 
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED | 
+cls.predictions.bias                       | UNEXPECTED | 
+classifier.weight                          | MISSING    | 
+classifier.bias                            | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+  ep 1 step 100/625 loss 0.6998 (31s, 4.6 GB peak)
+  ep 1 step 200/625 loss 0.6907 (62s, 4.6 GB peak)
+  ep 1 step 300/625 loss 0.6564 (104s, 4.6 GB peak)
+  ep 1 step 400/625 loss 0.6263 (142s, 4.6 GB peak)
+  ep 1 step 500/625 loss 0.6058 (180s, 4.6 GB peak)
+  ep 1 step 600/625 loss 0.5901 (223s, 4.6 GB peak)
+epoch 1: loss 0.5857 | dev J@0.5 48.92 (R_U 82.20, R_S 66.72) | J@thr 0.455 = 50.02
+  ep 2 step 100/625 loss 0.4586 (296s, 4.6 GB peak)
+  ep 2 step 200/625 loss 0.4404 (346s, 4.6 GB peak)
+  ep 2 step 300/625 loss 0.4275 (397s, 4.6 GB peak)
+  ep 2 step 400/625 loss 0.4207 (451s, 4.6 GB peak)
+  ep 2 step 500/625 loss 0.4142 (500s, 4.6 GB peak)
+  ep 2 step 600/625 loss 0.4117 (545s, 4.6 GB peak)
+epoch 2: loss 0.41 | dev J@0.5 59.26 (R_U 84.62, R_S 74.64) | J@thr 0.458 = 59.64
+official scorer, dev @0.5: Safety Score 59.26 | R_U (unsafe recall) 84.62 | R_S (safe recall) 74.64 | missing 0, unknown ids 0
+done: {'name': 'bert_base_baseline', 'model': 'google-bert/bert-base-uncased', 'max_len': 256, 'trunc': 'head', 'epochs': 2, 'lr': 2e-05, 'bs': 32, 'seed': 42, 'train_on': 'train', 'best_epoch': 2, 'train_min': 9.9, 'dev_J@0.5': np.float64(59.26), 'R_U@0.5': np.float64(84.62), 'R_S@0.5': np.float64(74.64), 'thr': 0.4585, 'dev_J@thr': np.float64(59.64), 'R_U@thr': np.float64(87.98), 'R_S@thr': np.float64(71.66)}

@@ -1,0 +1,6 @@
+time,name,model,max_len,trunc,epochs,lr,bs,seed,train_on,best_epoch,train_min,dev_J@0.5,R_U@0.5,R_S@0.5,thr,dev_J@thr,R_U@thr,R_S@thr,method
+2026-12-06 21:29,bert_base_baseline,google-bert/bert-base-uncased,256,head,2,2e-05,32,42,train,2,9.9,59.26,84.62,74.64,0.4585,59.64,87.98,71.66,
+2026-12-06 23:18,xlmr_large_512ht,FacebookAI/xlm-roberta-large,512,headtail,3,1e-05,32,42,train,3,98.8,85.6,94.54,91.06,0.5046,85.6,94.32,91.28,
+2026-12-07 01:44,mdeberta_base_512ht,microsoft/mdeberta-v3-base,512,headtail,3,2e-05,32,42,train,3,89.5,82.82,94.46,88.36,0.5453,83.38,93.32,90.06,
+2026-12-07 07:06,qwen3_4b_qlora_r16,Qwen/Qwen3-4B-Base,512,headtail,1,0.0001,32,42,train,1,288.2,87.98,95.92,92.06,0.5341,88.2,95.46,92.74,qlora r16 a32
+2026-12-07 13:05,qwen3_4b_qlora_r16_ep2,Qwen/Qwen3-4B-Base,512,headtail,1,5e-05,32,43,train,1,253.7,89.6,96.46,93.14,0.5496,89.94,96.08,93.86,qlora r16 a32 +from qwen3_4b_qlora_r16
