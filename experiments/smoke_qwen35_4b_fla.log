@@ -1,0 +1,50 @@
+train 19974, dev 200, devtest 10000
+tokenized in 5s; 1185 train prompts hit max_len 512; median length 40 tokens
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files: 100%|██████████| 2/2 [00:00<00:00, 948.29it/s]
+The fast path is not available because one of the required library is not installed. Falling back to torch implementation. To install follow https://github.com/fla-org/flash-linear-attention#installation and https://github.com/Dao-AILab/causal-conv1d
+Loading weights:   0%|          | 0/426 [00:00<?, ?it/s]Loading weights:   0%|          | 1/426 [00:01<08:37,  1.22s/it]Loading weights:   2%|▏         | 8/426 [00:01<00:52,  8.01it/s]Loading weights:   3%|▎         | 13/426 [00:01<00:32, 12.69it/s]Loading weights:   5%|▌         | 22/426 [00:01<00:16, 24.14it/s]Loading weights:   7%|▋         | 28/426 [00:01<00:15, 25.47it/s]Loading weights:   9%|▉         | 40/426 [00:01<00:10, 38.29it/s]Loading weights:  11%|█         | 46/426 [00:02<00:10, 34.76it/s]Loading weights:  12%|█▏        | 53/426 [00:02<00:09, 38.77it/s]Loading weights:  15%|█▌        | 64/426 [00:02<00:07, 51.42it/s]Loading weights:  17%|█▋        | 71/426 [00:02<00:07, 48.50it/s]Loading weights:  19%|█▊        | 79/426 [00:02<00:06, 52.23it/s]Loading weights:  20%|█▉        | 85/426 [00:02<00:06, 53.18it/s]Loading weights:  22%|██▏       | 92/426 [00:02<00:05, 56.57it/s]Loading weights:  23%|██▎       | 99/426 [00:03<00:07, 45.71it/s]Loading weights:  25%|██▌       | 107/426 [00:03<00:06, 52.74it/s]Loading weights:  28%|██▊       | 118/426 [00:03<00:04, 63.18it/s]Loading weights:  29%|██▉       | 125/426 [00:03<00:04, 64.51it/s]Loading weights:  31%|███       | 132/426 [00:03<00:04, 59.26it/s]Loading weights:  33%|███▎      | 139/426 [00:03<00:04, 61.85it/s]Loading weights:  34%|███▍      | 146/426 [00:03<00:04, 56.41it/s]Loading weights:  36%|███▌      | 152/426 [00:04<00:06, 43.92it/s]Loading weights:  37%|███▋      | 159/426 [00:04<00:05, 46.34it/s]Loading weights:  40%|████      | 171/426 [00:04<00:04, 58.53it/s]Loading weights:  42%|████▏     | 181/426 [00:04<00:03, 64.19it/s]Loading weights:  44%|████▍     | 188/426 [00:04<00:04, 50.86it/s]Loading weights:  46%|████▋     | 198/426 [00:04<00:03, 58.47it/s]Loading weights:  48%|████▊     | 205/426 [00:05<00:04, 48.19it/s]Loading weights:  50%|████▉     | 212/426 [00:05<00:04, 51.25it/s]Loading weights:  52%|█████▏    | 223/426 [00:05<00:03, 63.03it/s]Loading weights:  54%|█████▍    | 231/426 [00:05<00:02, 65.33it/s]Loading weights:  56%|█████▌    | 239/426 [00:05<00:03, 54.30it/s]Loading weights:  58%|█████▊    | 249/426 [00:05<00:02, 62.83it/s]Loading weights:  60%|██████    | 257/426 [00:05<00:02, 56.76it/s]Loading weights:  62%|██████▏   | 264/426 [00:06<00:03, 50.94it/s]Loading weights:  64%|██████▍   | 273/426 [00:06<00:02, 58.71it/s]Loading weights:  66%|██████▌   | 280/426 [00:06<00:02, 49.15it/s]Loading weights:  68%|██████▊   | 291/426 [00:06<00:02, 56.21it/s]Loading weights:  71%|███████   | 301/426 [00:06<00:02, 59.83it/s]Loading weights:  72%|███████▏  | 308/426 [00:07<00:03, 39.31it/s]Loading weights:  74%|███████▎  | 314/426 [00:07<00:03, 36.22it/s]Loading weights:  77%|███████▋  | 326/426 [00:07<00:02, 46.10it/s]Loading weights:  78%|███████▊  | 332/426 [00:07<00:02, 37.90it/s]Loading weights:  80%|████████  | 341/426 [00:07<00:01, 46.24it/s]Loading weights:  81%|████████▏ | 347/426 [00:07<00:01, 41.79it/s]Loading weights:  84%|████████▍ | 358/426 [00:08<00:01, 53.34it/s]Loading weights:  86%|████████▌ | 365/426 [00:08<00:01, 45.70it/s]Loading weights:  89%|████████▉ | 379/426 [00:08<00:00, 60.10it/s]Loading weights:  91%|█████████ | 386/426 [00:08<00:00, 48.60it/s]Loading weights:  92%|█████████▏| 394/426 [00:08<00:00, 53.59it/s]Loading weights:  94%|█████████▍| 401/426 [00:08<00:00, 48.26it/s]Loading weights:  96%|█████████▌| 408/426 [00:09<00:00, 24.66it/s]Loading weights:  97%|█████████▋| 413/426 [00:09<00:00, 24.30it/s]Loading weights:  98%|█████████▊| 417/426 [00:09<00:00, 26.09it/s]Loading weights: 100%|█████████▉| 424/426 [00:10<00:00, 30.72it/s]Loading weights: 100%|██████████| 426/426 [00:10<00:00, 42.39it/s]
+[1mQwen3_5ForSequenceClassification LOAD REPORT[0m from: Qwen/Qwen3.5-4B
+Key                                                | Status     | 
+---------------------------------------------------+------------+-
+model.visual.blocks.{0...23}.mlp.linear_fc2.weight | UNEXPECTED | 
+model.visual.blocks.{0...23}.mlp.linear_fc2.bias   | UNEXPECTED | 
+model.visual.blocks.{0...23}.norm1.bias            | UNEXPECTED | 
+model.visual.blocks.{0...23}.norm2.weight          | UNEXPECTED | 
+model.visual.blocks.{0...23}.attn.qkv.weight       | UNEXPECTED | 
+model.visual.blocks.{0...23}.attn.proj.bias        | UNEXPECTED | 
+model.visual.blocks.{0...23}.attn.qkv.bias         | UNEXPECTED | 
+model.visual.blocks.{0...23}.norm1.weight          | UNEXPECTED | 
+model.visual.blocks.{0...23}.mlp.linear_fc1.weight | UNEXPECTED | 
+model.visual.blocks.{0...23}.mlp.linear_fc1.bias   | UNEXPECTED | 
+model.visual.blocks.{0...23}.attn.proj.weight      | UNEXPECTED | 
+model.visual.merger.linear_fc2.bias                | UNEXPECTED | 
+model.visual.blocks.{0...23}.norm2.bias            | UNEXPECTED | 
+model.visual.patch_embed.proj.bias                 | UNEXPECTED | 
+model.visual.merger.norm.weight                    | UNEXPECTED | 
+model.visual.merger.linear_fc1.weight              | UNEXPECTED | 
+model.visual.merger.linear_fc2.weight              | UNEXPECTED | 
+model.visual.patch_embed.proj.weight               | UNEXPECTED | 
+model.visual.pos_embed.weight                      | UNEXPECTED | 
+model.visual.merger.linear_fc1.bias                | UNEXPECTED | 
+model.visual.merger.norm.bias                      | UNEXPECTED | 
+score.weight                                       | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+model Qwen3_5ForSequenceClassification; trainable 32.5M; GPU after load 4.21 GB
+`use_return_dict` is deprecated! Use `return_dict` instead!
+`use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\_dynamo\eval_frame.py:632: UserWarning: torch.utils.checkpoint: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  return fn(*args, **kwargs)
+C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\_dynamo\eval_frame.py:632: UserWarning: torch.utils.checkpoint: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  return fn(*args, **kwargs)
+C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\_dynamo\eval_frame.py:632: UserWarning: torch.utils.checkpoint: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  return fn(*args, **kwargs)
+C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\_dynamo\eval_frame.py:632: UserWarning: torch.utils.checkpoint: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  return fn(*args, **kwargs)
+  ep 1 step 50/4994 loss 1.6861 (323s, ~537 min/epoch, 6.1 GB peak)
+  ep 1 step 100/4994 loss 1.6288 (394s, ~328 min/epoch, 6.1 GB peak)
+  ep 1 step 150/4994 loss 1.4190 (461s, ~256 min/epoch, 6.1 GB peak)
+smoke test: stopping after 150 batches, peak 6.07 GB, 3.08 s/batch -> ~256 min/epoch
+dev prediction speed: 204.1 ms/prompt (peak 6.28 GB); P(U) mean 0.376
