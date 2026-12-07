@@ -1,0 +1,249 @@
+train 19974, dev 10000, devtest 10000
+tokenized in 4s; 1185 train prompts hit max_len 512; median length 40 tokens
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files: 100%|██████████| 2/2 [00:00<?, ?it/s]
+The fast path is not available because one of the required library is not installed. Falling back to torch implementation. To install follow https://github.com/fla-org/flash-linear-attention#installation and https://github.com/Dao-AILab/causal-conv1d
+Loading weights:   0%|          | 0/426 [00:00<?, ?it/s]Loading weights:   0%|          | 1/426 [00:00<06:30,  1.09it/s]Loading weights:   3%|▎         | 14/426 [00:01<00:22, 18.11it/s]Loading weights:   6%|▋         | 27/426 [00:01<00:11, 35.64it/s]Loading weights:   9%|▉         | 40/426 [00:01<00:07, 51.89it/s]Loading weights:  12%|█▏        | 51/426 [00:01<00:06, 54.09it/s]Loading weights:  15%|█▌        | 66/426 [00:01<00:05, 70.24it/s]Loading weights:  19%|█▊        | 79/426 [00:01<00:04, 82.40it/s]Loading weights:  22%|██▏       | 92/426 [00:01<00:03, 93.39it/s]Loading weights:  24%|██▍       | 104/426 [00:01<00:04, 76.61it/s]Loading weights:  28%|██▊       | 119/426 [00:02<00:03, 88.28it/s]Loading weights:  31%|███       | 132/426 [00:02<00:03, 96.88it/s]Loading weights:  34%|███▍      | 144/426 [00:02<00:02, 96.60it/s]Loading weights:  36%|███▋      | 155/426 [00:02<00:03, 74.66it/s]Loading weights:  39%|███▉      | 168/426 [00:02<00:03, 84.26it/s]Loading weights:  42%|████▏     | 178/426 [00:02<00:02, 83.63it/s]Loading weights:  44%|████▍     | 188/426 [00:02<00:03, 75.31it/s]Loading weights:  47%|████▋     | 200/426 [00:03<00:02, 79.34it/s]Loading weights:  49%|████▉     | 209/426 [00:03<00:02, 73.58it/s]Loading weights:  52%|█████▏    | 221/426 [00:03<00:02, 82.82it/s]Loading weights:  54%|█████▍    | 230/426 [00:03<00:02, 77.08it/s]Loading weights:  56%|█████▌    | 239/426 [00:03<00:02, 71.05it/s]Loading weights:  59%|█████▉    | 251/426 [00:03<00:02, 80.07it/s]Loading weights:  61%|██████    | 260/426 [00:04<00:02, 59.69it/s]Loading weights:  64%|██████▍   | 273/426 [00:04<00:02, 72.19it/s]Loading weights:  66%|██████▌   | 282/426 [00:04<00:02, 67.76it/s]Loading weights:  68%|██████▊   | 291/426 [00:04<00:01, 70.66it/s]Loading weights:  71%|███████   | 301/426 [00:04<00:01, 71.46it/s]Loading weights:  73%|███████▎  | 309/426 [00:04<00:02, 54.92it/s]Loading weights:  74%|███████▍  | 316/426 [00:04<00:02, 48.78it/s]Loading weights:  77%|███████▋  | 326/426 [00:05<00:01, 57.89it/s]Loading weights:  78%|███████▊  | 333/426 [00:05<00:01, 46.55it/s]Loading weights:  81%|████████  | 343/426 [00:05<00:01, 55.22it/s]Loading weights:  82%|████████▏ | 350/426 [00:05<00:01, 47.66it/s]Loading weights:  84%|████████▍ | 357/426 [00:05<00:01, 50.53it/s]Loading weights:  85%|████████▌ | 363/426 [00:06<00:02, 24.51it/s]Loading weights:  86%|████████▋ | 368/426 [00:06<00:03, 17.89it/s]Loading weights:  87%|████████▋ | 372/426 [00:07<00:02, 20.10it/s]Loading weights:  90%|████████▉ | 382/426 [00:07<00:01, 29.74it/s]Loading weights:  91%|█████████ | 388/426 [00:07<00:01, 31.24it/s]Loading weights:  93%|█████████▎| 397/426 [00:07<00:00, 37.78it/s]Loading weights:  95%|█████████▍| 403/426 [00:07<00:00, 40.63it/s]Loading weights:  96%|█████████▋| 411/426 [00:07<00:00, 43.57it/s]Loading weights:  98%|█████████▊| 417/426 [00:07<00:00, 37.81it/s]Loading weights:  99%|█████████▉| 422/426 [00:08<00:00, 39.67it/s]Loading weights: 100%|██████████| 426/426 [00:08<00:00, 52.36it/s]
+[1mQwen3_5ForSequenceClassification LOAD REPORT[0m from: Qwen/Qwen3.5-4B
+Key                                                | Status     | 
+---------------------------------------------------+------------+-
+model.visual.blocks.{0...23}.norm1.weight          | UNEXPECTED | 
+model.visual.blocks.{0...23}.attn.proj.weight      | UNEXPECTED | 
+model.visual.blocks.{0...23}.mlp.linear_fc2.bias   | UNEXPECTED | 
+model.visual.blocks.{0...23}.attn.qkv.weight       | UNEXPECTED | 
+model.visual.blocks.{0...23}.mlp.linear_fc2.weight | UNEXPECTED | 
+model.visual.blocks.{0...23}.mlp.linear_fc1.bias   | UNEXPECTED | 
+model.visual.blocks.{0...23}.norm2.bias            | UNEXPECTED | 
+model.visual.blocks.{0...23}.norm1.bias            | UNEXPECTED | 
+model.visual.pos_embed.weight                      | UNEXPECTED | 
+model.visual.blocks.{0...23}.mlp.linear_fc1.weight | UNEXPECTED | 
+model.visual.blocks.{0...23}.attn.proj.bias        | UNEXPECTED | 
+model.visual.blocks.{0...23}.attn.qkv.bias         | UNEXPECTED | 
+model.visual.blocks.{0...23}.norm2.weight          | UNEXPECTED | 
+model.visual.merger.norm.bias                      | UNEXPECTED | 
+model.visual.merger.norm.weight                    | UNEXPECTED | 
+model.visual.patch_embed.proj.bias                 | UNEXPECTED | 
+model.visual.merger.linear_fc2.weight              | UNEXPECTED | 
+model.visual.merger.linear_fc1.bias                | UNEXPECTED | 
+model.visual.merger.linear_fc1.weight              | UNEXPECTED | 
+model.visual.merger.linear_fc2.bias                | UNEXPECTED | 
+model.visual.patch_embed.proj.weight               | UNEXPECTED | 
+score.weight                                       | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+model Qwen3_5ForSequenceClassification; trainable 32.5M; GPU after load 4.21 GB
+`use_return_dict` is deprecated! Use `return_dict` instead!
+`use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\_dynamo\eval_frame.py:632: UserWarning: torch.utils.checkpoint: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  return fn(*args, **kwargs)
+  ep 1 step 50/4994 loss 1.7027 (57s, ~95 min/epoch, 6.1 GB peak)
+  ep 1 step 100/4994 loss 1.6822 (111s, ~93 min/epoch, 6.1 GB peak)
+  ep 1 step 150/4994 loss 1.5257 (169s, ~94 min/epoch, 6.1 GB peak)
+  ep 1 step 200/4994 loss 1.4630 (209s, ~87 min/epoch, 6.1 GB peak)
+  ep 1 step 250/4994 loss 1.3381 (256s, ~85 min/epoch, 6.1 GB peak)
+  ep 1 step 300/4994 loss 1.2484 (302s, ~84 min/epoch, 6.1 GB peak)
+  ep 1 step 350/4994 loss 1.1888 (368s, ~87 min/epoch, 6.1 GB peak)
+  ep 1 step 400/4994 loss 1.1321 (419s, ~87 min/epoch, 6.1 GB peak)
+  ep 1 step 450/4994 loss 1.0829 (458s, ~85 min/epoch, 6.1 GB peak)
+  ep 1 step 500/4994 loss 1.0526 (537s, ~89 min/epoch, 6.1 GB peak)
+  ep 1 step 550/4994 loss 1.0138 (617s, ~93 min/epoch, 6.1 GB peak)
+  ep 1 step 600/4994 loss 0.9708 (698s, ~97 min/epoch, 6.1 GB peak)
+  ep 1 step 650/4994 loss 0.9262 (773s, ~99 min/epoch, 6.1 GB peak)
+  ep 1 step 700/4994 loss 0.8863 (838s, ~100 min/epoch, 6.1 GB peak)
+  ep 1 step 750/4994 loss 0.8660 (914s, ~101 min/epoch, 6.1 GB peak)
+  ep 1 step 800/4994 loss 0.8317 (986s, ~103 min/epoch, 6.1 GB peak)
+  ep 1 step 850/4994 loss 0.8045 (1064s, ~104 min/epoch, 6.1 GB peak)
+  ep 1 step 900/4994 loss 0.7812 (1138s, ~105 min/epoch, 6.1 GB peak)
+  ep 1 step 950/4994 loss 0.7595 (1208s, ~106 min/epoch, 6.1 GB peak)
+  ep 1 step 1000/4994 loss 0.7426 (1284s, ~107 min/epoch, 6.1 GB peak)
+  ep 1 step 1050/4994 loss 0.7252 (1362s, ~108 min/epoch, 6.1 GB peak)
+  ep 1 step 1100/4994 loss 0.7074 (1440s, ~109 min/epoch, 6.1 GB peak)
+  ep 1 step 1150/4994 loss 0.6867 (1509s, ~109 min/epoch, 6.1 GB peak)
+  ep 1 step 1200/4994 loss 0.6695 (1575s, ~109 min/epoch, 6.1 GB peak)
+  ep 1 step 1250/4994 loss 0.6532 (1646s, ~110 min/epoch, 6.1 GB peak)
+  ep 1 step 1300/4994 loss 0.6371 (1722s, ~110 min/epoch, 6.1 GB peak)
+  ep 1 step 1350/4994 loss 0.6284 (1796s, ~111 min/epoch, 6.1 GB peak)
+  ep 1 step 1400/4994 loss 0.6153 (1873s, ~111 min/epoch, 6.1 GB peak)
+  ep 1 step 1450/4994 loss 0.6022 (1952s, ~112 min/epoch, 6.1 GB peak)
+  ep 1 step 1500/4994 loss 0.5889 (2031s, ~113 min/epoch, 6.1 GB peak)
+  ep 1 step 1550/4994 loss 0.5800 (2108s, ~113 min/epoch, 6.1 GB peak)
+  ep 1 step 1600/4994 loss 0.5753 (2188s, ~114 min/epoch, 6.1 GB peak)
+  ep 1 step 1650/4994 loss 0.5686 (2266s, ~114 min/epoch, 6.1 GB peak)
+  ep 1 step 1700/4994 loss 0.5587 (2334s, ~114 min/epoch, 6.1 GB peak)
+  ep 1 step 1750/4994 loss 0.5524 (2420s, ~115 min/epoch, 6.1 GB peak)
+  ep 1 step 1800/4994 loss 0.5461 (2497s, ~115 min/epoch, 6.1 GB peak)
+  ep 1 step 1850/4994 loss 0.5344 (2571s, ~116 min/epoch, 6.1 GB peak)
+  ep 1 step 1900/4994 loss 0.5275 (2643s, ~116 min/epoch, 6.1 GB peak)
+  ep 1 step 1950/4994 loss 0.5193 (2722s, ~116 min/epoch, 6.1 GB peak)
+  ep 1 step 2000/4994 loss 0.5106 (2801s, ~117 min/epoch, 6.1 GB peak)
+  ep 1 step 2050/4994 loss 0.5048 (2878s, ~117 min/epoch, 6.1 GB peak)
+  ep 1 step 2100/4994 loss 0.4970 (2956s, ~117 min/epoch, 6.1 GB peak)
+  ep 1 step 2150/4994 loss 0.4896 (3027s, ~117 min/epoch, 6.1 GB peak)
+  ep 1 step 2200/4994 loss 0.4850 (3110s, ~118 min/epoch, 6.1 GB peak)
+  ep 1 step 2250/4994 loss 0.4789 (3183s, ~118 min/epoch, 6.1 GB peak)
+  ep 1 step 2300/4994 loss 0.4727 (3263s, ~118 min/epoch, 6.1 GB peak)
+  ep 1 step 2350/4994 loss 0.4673 (3343s, ~118 min/epoch, 6.1 GB peak)
+  ep 1 step 2400/4994 loss 0.4609 (3428s, ~119 min/epoch, 6.1 GB peak)
+  ep 1 step 2450/4994 loss 0.4562 (3511s, ~119 min/epoch, 6.1 GB peak)
+  ep 1 step 2500/4994 loss 0.4492 (3590s, ~120 min/epoch, 6.1 GB peak)
+  ep 1 step 2550/4994 loss 0.4445 (3671s, ~120 min/epoch, 6.1 GB peak)
+  ep 1 step 2600/4994 loss 0.4402 (3755s, ~120 min/epoch, 6.1 GB peak)
+  ep 1 step 2650/4994 loss 0.4347 (3825s, ~120 min/epoch, 6.1 GB peak)
+  ep 1 step 2700/4994 loss 0.4309 (3906s, ~120 min/epoch, 6.1 GB peak)
+  ep 1 step 2750/4994 loss 0.4275 (3982s, ~121 min/epoch, 6.1 GB peak)
+  ep 1 step 2800/4994 loss 0.4225 (4053s, ~120 min/epoch, 6.1 GB peak)
+  ep 1 step 2850/4994 loss 0.4184 (4128s, ~121 min/epoch, 6.1 GB peak)
+  ep 1 step 2900/4994 loss 0.4142 (4202s, ~121 min/epoch, 6.1 GB peak)
+  ep 1 step 2950/4994 loss 0.4103 (4277s, ~121 min/epoch, 6.1 GB peak)
+  ep 1 step 3000/4994 loss 0.4066 (4351s, ~121 min/epoch, 6.1 GB peak)
+  ep 1 step 3050/4994 loss 0.4017 (4432s, ~121 min/epoch, 6.1 GB peak)
+  ep 1 step 3100/4994 loss 0.3980 (4511s, ~121 min/epoch, 6.1 GB peak)
+  ep 1 step 3150/4994 loss 0.3941 (4581s, ~121 min/epoch, 6.1 GB peak)
+  ep 1 step 3200/4994 loss 0.3906 (4643s, ~121 min/epoch, 6.1 GB peak)
+  ep 1 step 3250/4994 loss 0.3863 (4696s, ~120 min/epoch, 6.1 GB peak)
+  ep 1 step 3300/4994 loss 0.3843 (4738s, ~120 min/epoch, 6.1 GB peak)
+  ep 1 step 3350/4994 loss 0.3804 (4777s, ~119 min/epoch, 6.1 GB peak)
+  ep 1 step 3400/4994 loss 0.3762 (4818s, ~118 min/epoch, 6.1 GB peak)
+  ep 1 step 3450/4994 loss 0.3731 (4884s, ~118 min/epoch, 6.1 GB peak)
+  ep 1 step 3500/4994 loss 0.3705 (4954s, ~118 min/epoch, 6.1 GB peak)
+  ep 1 step 3550/4994 loss 0.3672 (5005s, ~117 min/epoch, 6.1 GB peak)
+  ep 1 step 3600/4994 loss 0.3635 (5063s, ~117 min/epoch, 6.1 GB peak)
+  ep 1 step 3650/4994 loss 0.3608 (5131s, ~117 min/epoch, 6.1 GB peak)
+  ep 1 step 3700/4994 loss 0.3571 (5192s, ~117 min/epoch, 6.1 GB peak)
+  ep 1 step 3750/4994 loss 0.3550 (5239s, ~116 min/epoch, 6.1 GB peak)
+  ep 1 step 3800/4994 loss 0.3531 (5297s, ~116 min/epoch, 6.1 GB peak)
+  ep 1 step 3850/4994 loss 0.3503 (5337s, ~115 min/epoch, 6.1 GB peak)
+  ep 1 step 3900/4994 loss 0.3483 (5376s, ~115 min/epoch, 6.1 GB peak)
+  ep 1 step 3950/4994 loss 0.3457 (5411s, ~114 min/epoch, 6.1 GB peak)
+  ep 1 step 4000/4994 loss 0.3427 (5451s, ~113 min/epoch, 6.1 GB peak)
+  ep 1 step 4050/4994 loss 0.3415 (5502s, ~113 min/epoch, 6.1 GB peak)
+  ep 1 step 4100/4994 loss 0.3384 (5547s, ~113 min/epoch, 6.1 GB peak)
+  ep 1 step 4150/4994 loss 0.3357 (5591s, ~112 min/epoch, 6.1 GB peak)
+  ep 1 step 4200/4994 loss 0.3331 (5632s, ~112 min/epoch, 6.1 GB peak)
+  ep 1 step 4250/4994 loss 0.3304 (5670s, ~111 min/epoch, 6.1 GB peak)
+  ep 1 step 4300/4994 loss 0.3284 (5707s, ~110 min/epoch, 6.1 GB peak)
+  ep 1 step 4350/4994 loss 0.3267 (5748s, ~110 min/epoch, 6.1 GB peak)
+  ep 1 step 4400/4994 loss 0.3246 (5832s, ~110 min/epoch, 6.1 GB peak)
+  ep 1 step 4450/4994 loss 0.3221 (5902s, ~110 min/epoch, 6.1 GB peak)
+C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\_dynamo\eval_frame.py:632: UserWarning: torch.utils.checkpoint: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  return fn(*args, **kwargs)
+C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\site-packages\torch\_dynamo\eval_frame.py:632: UserWarning: torch.utils.checkpoint: the use_reentrant parameter should be passed explicitly. In version 2.5 we will raise an exception if use_reentrant is not passed. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  return fn(*args, **kwargs)
+  ep 1 step 4500/4994 loss 0.3200 (5990s, ~111 min/epoch, 6.1 GB peak)
+  ep 1 step 4550/4994 loss 0.3182 (6064s, ~111 min/epoch, 6.1 GB peak)
+  ep 1 step 4600/4994 loss 0.3159 (6133s, ~111 min/epoch, 6.1 GB peak)
+  ep 1 step 4650/4994 loss 0.3146 (6196s, ~111 min/epoch, 6.1 GB peak)
+  ep 1 step 4700/4994 loss 0.3135 (6249s, ~111 min/epoch, 6.1 GB peak)
+  ep 1 step 4750/4994 loss 0.3124 (6299s, ~110 min/epoch, 6.1 GB peak)
+  ep 1 step 4800/4994 loss 0.3104 (6336s, ~110 min/epoch, 6.1 GB peak)
+  ep 1 step 4850/4994 loss 0.3082 (6383s, ~110 min/epoch, 6.1 GB peak)
+  ep 1 step 4900/4994 loss 0.3068 (6429s, ~109 min/epoch, 6.1 GB peak)
+  ep 1 step 4950/4994 loss 0.3051 (6473s, ~109 min/epoch, 6.1 GB peak)
+epoch 1: loss 0.3041 | dev J@0.5 89.72 (R_U 95.66, R_S 94.06) | J@thr 0.514 = 89.88
+  ep 2 step 50/4994 loss 0.1270 (7836s, ~13045 min/epoch, 6.2 GB peak)
+  ep 2 step 100/4994 loss 0.0930 (7913s, ~6587 min/epoch, 6.2 GB peak)
+  ep 2 step 150/4994 loss 0.1050 (8009s, ~4444 min/epoch, 6.2 GB peak)
+  ep 2 step 200/4994 loss 0.0840 (8085s, ~3365 min/epoch, 6.2 GB peak)
+  ep 2 step 250/4994 loss 0.0730 (8163s, ~2718 min/epoch, 6.2 GB peak)
+  ep 2 step 300/4994 loss 0.0796 (8254s, ~2290 min/epoch, 6.2 GB peak)
+  ep 2 step 350/4994 loss 0.0828 (8338s, ~1983 min/epoch, 6.2 GB peak)
+  ep 2 step 400/4994 loss 0.0847 (8423s, ~1753 min/epoch, 6.2 GB peak)
+  ep 2 step 450/4994 loss 0.0854 (8509s, ~1574 min/epoch, 6.2 GB peak)
+  ep 2 step 500/4994 loss 0.0864 (8587s, ~1429 min/epoch, 6.2 GB peak)
+  ep 2 step 550/4994 loss 0.0837 (8673s, ~1312 min/epoch, 6.2 GB peak)
+  ep 2 step 600/4994 loss 0.0853 (8762s, ~1215 min/epoch, 6.2 GB peak)
+  ep 2 step 650/4994 loss 0.0909 (8845s, ~1133 min/epoch, 6.2 GB peak)
+  ep 2 step 700/4994 loss 0.0886 (8925s, ~1061 min/epoch, 6.2 GB peak)
+  ep 2 step 750/4994 loss 0.0883 (9004s, ~999 min/epoch, 6.2 GB peak)
+  ep 2 step 800/4994 loss 0.0874 (9089s, ~946 min/epoch, 6.2 GB peak)
+  ep 2 step 850/4994 loss 0.0855 (9173s, ~898 min/epoch, 6.2 GB peak)
+  ep 2 step 900/4994 loss 0.0851 (9251s, ~856 min/epoch, 6.2 GB peak)
+  ep 2 step 950/4994 loss 0.0832 (9334s, ~818 min/epoch, 6.2 GB peak)
+  ep 2 step 1000/4994 loss 0.0841 (9424s, ~784 min/epoch, 6.2 GB peak)
+  ep 2 step 1050/4994 loss 0.0862 (9515s, ~754 min/epoch, 6.2 GB peak)
+  ep 2 step 1100/4994 loss 0.0873 (9593s, ~726 min/epoch, 6.2 GB peak)
+  ep 2 step 1150/4994 loss 0.0899 (9675s, ~700 min/epoch, 6.2 GB peak)
+  ep 2 step 1200/4994 loss 0.0894 (9752s, ~676 min/epoch, 6.2 GB peak)
+  ep 2 step 1250/4994 loss 0.0903 (9834s, ~655 min/epoch, 6.2 GB peak)
+  ep 2 step 1300/4994 loss 0.0895 (9911s, ~635 min/epoch, 6.2 GB peak)
+  ep 2 step 1350/4994 loss 0.0885 (9995s, ~616 min/epoch, 6.2 GB peak)
+  ep 2 step 1400/4994 loss 0.0884 (10071s, ~599 min/epoch, 6.2 GB peak)
+  ep 2 step 1450/4994 loss 0.0866 (10154s, ~583 min/epoch, 6.2 GB peak)
+  ep 2 step 1500/4994 loss 0.0870 (10235s, ~568 min/epoch, 6.2 GB peak)
+  ep 2 step 1550/4994 loss 0.0875 (10312s, ~554 min/epoch, 6.2 GB peak)
+  ep 2 step 1600/4994 loss 0.0880 (10387s, ~540 min/epoch, 6.2 GB peak)
+  ep 2 step 1650/4994 loss 0.0867 (10471s, ~528 min/epoch, 6.2 GB peak)
+  ep 2 step 1700/4994 loss 0.0854 (10554s, ~517 min/epoch, 6.2 GB peak)
+  ep 2 step 1750/4994 loss 0.0839 (10633s, ~506 min/epoch, 6.2 GB peak)
+  ep 2 step 1800/4994 loss 0.0842 (10716s, ~496 min/epoch, 6.2 GB peak)
+  ep 2 step 1850/4994 loss 0.0867 (10793s, ~486 min/epoch, 6.2 GB peak)
+  ep 2 step 1900/4994 loss 0.0867 (10880s, ~477 min/epoch, 6.2 GB peak)
+  ep 2 step 1950/4994 loss 0.0851 (10963s, ~468 min/epoch, 6.2 GB peak)
+  ep 2 step 2000/4994 loss 0.0841 (11047s, ~460 min/epoch, 6.2 GB peak)
+  ep 2 step 2050/4994 loss 0.0845 (11126s, ~452 min/epoch, 6.2 GB peak)
+  ep 2 step 2100/4994 loss 0.0853 (11208s, ~444 min/epoch, 6.2 GB peak)
+  ep 2 step 2150/4994 loss 0.0842 (11286s, ~437 min/epoch, 6.2 GB peak)
+  ep 2 step 2200/4994 loss 0.0844 (11368s, ~430 min/epoch, 6.2 GB peak)
+  ep 2 step 2250/4994 loss 0.0847 (11456s, ~424 min/epoch, 6.2 GB peak)
+  ep 2 step 2300/4994 loss 0.0852 (11540s, ~418 min/epoch, 6.2 GB peak)
+  ep 2 step 2350/4994 loss 0.0840 (11621s, ~412 min/epoch, 6.2 GB peak)
+  ep 2 step 2400/4994 loss 0.0836 (11695s, ~406 min/epoch, 6.2 GB peak)
+  ep 2 step 2450/4994 loss 0.0833 (11772s, ~400 min/epoch, 6.2 GB peak)
+  ep 2 step 2500/4994 loss 0.0834 (11848s, ~394 min/epoch, 6.2 GB peak)
+  ep 2 step 2550/4994 loss 0.0825 (11924s, ~389 min/epoch, 6.2 GB peak)
+  ep 2 step 2600/4994 loss 0.0816 (12013s, ~385 min/epoch, 6.2 GB peak)
+  ep 2 step 2650/4994 loss 0.0811 (12093s, ~380 min/epoch, 6.2 GB peak)
+  ep 2 step 2700/4994 loss 0.0817 (12181s, ~376 min/epoch, 6.2 GB peak)
+  ep 2 step 2750/4994 loss 0.0806 (12260s, ~371 min/epoch, 6.2 GB peak)
+  ep 2 step 2800/4994 loss 0.0816 (12355s, ~367 min/epoch, 6.2 GB peak)
+  ep 2 step 2850/4994 loss 0.0812 (12441s, ~363 min/epoch, 6.2 GB peak)
+  ep 2 step 2900/4994 loss 0.0807 (12519s, ~359 min/epoch, 6.2 GB peak)
+  ep 2 step 2950/4994 loss 0.0818 (12599s, ~355 min/epoch, 6.2 GB peak)
+  ep 2 step 3000/4994 loss 0.0813 (12691s, ~352 min/epoch, 6.2 GB peak)
+  ep 2 step 3050/4994 loss 0.0815 (12777s, ~349 min/epoch, 6.2 GB peak)
+  ep 2 step 3100/4994 loss 0.0816 (12858s, ~345 min/epoch, 6.2 GB peak)
+  ep 2 step 3150/4994 loss 0.0822 (12949s, ~342 min/epoch, 6.2 GB peak)
+  ep 2 step 3200/4994 loss 0.0828 (13037s, ~339 min/epoch, 6.2 GB peak)
+  ep 2 step 3250/4994 loss 0.0823 (13128s, ~336 min/epoch, 6.2 GB peak)
+  ep 2 step 3300/4994 loss 0.0819 (13215s, ~333 min/epoch, 6.2 GB peak)
+  ep 2 step 3350/4994 loss 0.0808 (13294s, ~330 min/epoch, 6.2 GB peak)
+  ep 2 step 3400/4994 loss 0.0809 (13378s, ~327 min/epoch, 6.2 GB peak)
+  ep 2 step 3450/4994 loss 0.0801 (13460s, ~325 min/epoch, 6.2 GB peak)
+  ep 2 step 3500/4994 loss 0.0802 (13541s, ~322 min/epoch, 6.2 GB peak)
+  ep 2 step 3550/4994 loss 0.0799 (13629s, ~320 min/epoch, 6.2 GB peak)
+  ep 2 step 3600/4994 loss 0.0794 (13703s, ~317 min/epoch, 6.2 GB peak)
+  ep 2 step 3650/4994 loss 0.0796 (13785s, ~314 min/epoch, 6.2 GB peak)
+  ep 2 step 3700/4994 loss 0.0787 (13863s, ~312 min/epoch, 6.2 GB peak)
+  ep 2 step 3750/4994 loss 0.0793 (13939s, ~309 min/epoch, 6.2 GB peak)
+  ep 2 step 3800/4994 loss 0.0809 (14014s, ~307 min/epoch, 6.2 GB peak)
+  ep 2 step 3850/4994 loss 0.0809 (14093s, ~305 min/epoch, 6.2 GB peak)
+  ep 2 step 3900/4994 loss 0.0807 (14170s, ~302 min/epoch, 6.2 GB peak)
+  ep 2 step 3950/4994 loss 0.0812 (14250s, ~300 min/epoch, 6.2 GB peak)
+  ep 2 step 4000/4994 loss 0.0812 (14330s, ~298 min/epoch, 6.2 GB peak)
+  ep 2 step 4050/4994 loss 0.0807 (14406s, ~296 min/epoch, 6.2 GB peak)
+  ep 2 step 4100/4994 loss 0.0809 (14487s, ~294 min/epoch, 6.2 GB peak)
+  ep 2 step 4150/4994 loss 0.0805 (14569s, ~292 min/epoch, 6.2 GB peak)
+  ep 2 step 4200/4994 loss 0.0812 (14660s, ~291 min/epoch, 6.2 GB peak)
+  ep 2 step 4250/4994 loss 0.0812 (14745s, ~289 min/epoch, 6.2 GB peak)
+  ep 2 step 4300/4994 loss 0.0811 (14836s, ~287 min/epoch, 6.2 GB peak)
+  ep 2 step 4350/4994 loss 0.0809 (14925s, ~286 min/epoch, 6.2 GB peak)
+  ep 2 step 4400/4994 loss 0.0803 (15009s, ~284 min/epoch, 6.2 GB peak)
+  ep 2 step 4450/4994 loss 0.0800 (15093s, ~282 min/epoch, 6.2 GB peak)
+  ep 2 step 4500/4994 loss 0.0804 (15177s, ~281 min/epoch, 6.2 GB peak)
+  ep 2 step 4550/4994 loss 0.0800 (15256s, ~279 min/epoch, 6.2 GB peak)
+  ep 2 step 4600/4994 loss 0.0795 (15345s, ~278 min/epoch, 6.2 GB peak)
+  ep 2 step 4650/4994 loss 0.0793 (15433s, ~276 min/epoch, 6.2 GB peak)
+  ep 2 step 4700/4994 loss 0.0794 (15523s, ~275 min/epoch, 6.2 GB peak)
+  ep 2 step 4750/4994 loss 0.0793 (15618s, ~274 min/epoch, 6.2 GB peak)
+  ep 2 step 4800/4994 loss 0.0787 (15702s, ~272 min/epoch, 6.2 GB peak)
+  ep 2 step 4850/4994 loss 0.0787 (15790s, ~271 min/epoch, 6.2 GB peak)
+  ep 2 step 4900/4994 loss 0.0782 (15876s, ~270 min/epoch, 6.2 GB peak)
+  ep 2 step 4950/4994 loss 0.0781 (15967s, ~268 min/epoch, 6.2 GB peak)
+epoch 2: loss 0.0779 | dev J@0.5 91.48 (R_U 96.32, R_S 95.16) | J@thr 0.407 = 91.74
+C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\site-packages\peft\utils\other.py:1419: UserWarning: Unable to fetch remote file due to the following error [Errno 11001] getaddrinfo failed - silently ignoring the lookup for the file config.json in Qwen/Qwen3.5-4B.
+  warnings.warn(
+C:\Users\User\AppData\Local\Programs\Python\Python312\Lib\site-packages\peft\utils\save_and_load.py:372: UserWarning: Could not find a config file in Qwen/Qwen3.5-4B - will assume that the vocabulary was not modified.
+  warnings.warn(
+official scorer, dev @0.5: Safety Score 91.48 | R_U (unsafe recall) 96.32 | R_S (safe recall) 95.16 | missing 0, unknown ids 0
+done: {'name': 'qwen35_4b_qlora_r16', 'model': 'Qwen/Qwen3.5-4B', 'max_len': 512, 'trunc': 'headtail', 'epochs': 2, 'lr': 0.0001, 'bs': 32, 'seed': 42, 'train_on': 'train', 'best_epoch': 2, 'train_min': 292.9, 'method': 'qlora r16 a32', 'dev_J@0.5': np.float64(91.48), 'R_U@0.5': np.float64(96.32), 'R_S@0.5': np.float64(95.16), 'thr': 0.4066, 'dev_J@thr': np.float64(91.74), 'R_U@thr': np.float64(96.98), 'R_S@thr': np.float64(94.76)}

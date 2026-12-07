@@ -12,7 +12,9 @@ safe (S) or unsafe (U). Metric: Safety Score = R_U + R_S − 100 at threshold 0.
 | Qwen3-4B QLoRA, 2nd pass | 89.60 | |
 | Ensemble 2:1:1 (Qwen with learned window pooling, XLM-R, mDeBERTa) | 90.22 | 90.94 |
 | Gemma-3-4B-it QLoRA (text-only), 2 epochs | 90.62 | |
-| **Ensemble 1:1: Qwen with window pooling + Gemma** | **91.56** | **92.28** |
+| Ensemble 1:1: Qwen with window pooling + Gemma | 91.56 | 92.28 |
+| Qwen3.5-4B QLoRA (fla kernels), 2 epochs | 91.48 | |
+| **Ensemble 1:1:1: Qwen3.5 + Gemma + Qwen3 with window pooling** | **92.38** | |
 
 The full log of runs is in `experiments/log.csv`; the plan, results and decisions are in `PLAN.md`.
 

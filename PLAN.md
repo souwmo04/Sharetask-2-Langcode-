@@ -183,7 +183,7 @@ For each kept comparison, also report a paired bootstrap 95% CI of the J differe
 
 | ID | Experiment | Hypothesis | Change | Baseline and ablations | Cost | Depends on | Status |
 |---|---|---|---|---|---|---|---|
-| M1 | Qwen3.5-4B (`qwen35_4b_qlora_r16`) | A newer LLM adds a third view to the ensemble | Same QLoRA recipe as Gemma | Qwen3-4B vs Gemma vs Qwen3.5 alone and in ensembles. Also log speed, memory, log-loss and ECE | 6.1 GB, about 2 h/epoch plus 70 min scoring | none | **running** |
+| M1 | Qwen3.5-4B (`qwen35_4b_qlora_r16`): **done, dev 91.48; 3-LLM ensemble 92.38** | A newer LLM adds a third view to the ensemble | Same QLoRA recipe as Gemma | Qwen3-4B vs Gemma vs Qwen3.5 alone and in ensembles. Also log speed, memory, log-loss and ECE | 6.1 GB, about 2 h/epoch plus 70 min scoring | none | **running** |
 | E | Per-script, per-length error analysis | Errors sit in a few script groups | Analysis only | Reference system | CPU, minutes | none | next (CPU) |
 | A | Script-consistency training (idea 2, main novelty) | "Native-script" prompts are mostly English spelt phonetically in another script (e.g. katakana). A romanised view makes them close to English, and agreement between the views makes the model robust | Romanise each training prompt (uroman). Train on both views with CE plus a symmetric KL consistency loss. Optional: down-weight pairs whose views disagree strongly (confidence-aware) | A0 classification only (reference), A1 augmentation only (both views, CE), A2 plain consistency, A3 confidence-aware consistency. Inference on the original view, then on both views averaged | 2 forward passes, so about 2× training time: about 4 h/epoch per LLM. Test on Gemma first | uroman install | to prepare |
 | T | Tail-heavy truncation (¼ head + ¾ tail) | The deciding request in long prompts is at the end (idea 1 finding) | `--trunc` option | headtail vs tailheavy on the same LLM | One LLM run | none | planned |
@@ -235,6 +235,23 @@ Ensembles on dev (threshold 0.5; halves = fixed random split, seed 0):
 
 Once two LLMs are in, the encoders no longer help. New best: Qwen-ep2-winstack + Gemma 1:1, zip
 `dev91.56__qwen-ep2-winstack_gemma3-4b_1-1__devtest.zip`.
+
+### Third LLM: Qwen3.5-4B QLoRA, M1 (Dec 8)
+Run `qwen35_4b_qlora_r16` used the fla kernels, ran 2 epochs in one schedule with lr 1e-4, and trained for 293 min in Turbo mode with a 6.2 GB peak.
+- Epoch 1: dev J 89.72 (R_U 95.66, R_S 94.06). Epoch 2: **91.48** (96.32 / 95.16), official scorer. This is the best single model: Qwen3-4B 89.60, Gemma 90.62.
+- Errors: Qwen3 520, Gemma 469, Qwen3.5 426. Qwen3.5 and Gemma share 275, Qwen3.5 and Qwen3 share 267, and all three share 202. P(U) correlation is 0.963 with Gemma and 0.958 with Qwen3.
+
+| Weights (N = Qwen3.5, G = Gemma, QW = Qwen3-ep2-winstack) | Dev J | R_U | R_S | Halves |
+|---|---|---|---|---|
+| N alone | 91.48 | 96.32 | 95.16 | 91.51 / 91.45 |
+| QW + G (previous best) | 91.56 | 96.84 | 94.72 | 91.82 / 91.30 |
+| N + G | 92.06 | 96.58 | 95.48 | 92.43 / 91.69 |
+| N + QW | 92.10 | 97.06 | 95.04 | 92.06 / 92.14 |
+| **N + G + QW, 1:1:1** | **92.38** | 97.10 | 95.28 | 92.67 / 92.10 |
+| N ×2 + G + QW | 92.36 | 96.96 | 95.40 | 92.39 / 92.33 |
+| N ×2 + G ×2 + QW ×2 + XLM-R + mDeBERTa | 92.18 | 97.22 | 94.96 | 92.26 / 92.10 |
+
+Equal weights were kept: no tuning, and within 0.02 of the best. New reference zip: `dev92.38__qwen35_gemma3_qwen3-winstack_1-1-1__devtest.zip`.
 
 ### Codabench uploads (dev-test phase)
 | Date | File | Dev J (ours) | Dev-test J (Codabench) | Rank |
