@@ -186,6 +186,25 @@ Gap: dev 90.2 now, about 96 needed. Each item below is measured on dev (with the
 - Test day 1: upload the best frozen system as a safety net. Later uploads only use changes already proven on dev; the last upload must be the best verified file, because the last one counts.
 - Inference on 30k test prompts: about 71 ms/prompt per LLM (about 35 min each), plus about 3 h of window scoring for long prompts, so plan a full day for the test run.
 
+### Second LLM: Gemma-3-4B-it QLoRA (Dec 7)
+Run `gemma3_4b_qlora_r16`: text-only weights, 2 epochs in one schedule, lr 1e-4, 199 min of training (Turbo power mode; the Qwen runs were in Silent).
+- Epoch 1: dev J 89.46 (R_U 94.94, R_S 94.52). Epoch 2: **90.62** (96.04 / 94.58), official scorer. Best single model so far.
+- Errors: Qwen-ep2 520, Gemma 469, both 274. P(U) correlation 0.957, so the two LLMs make partly different mistakes.
+
+Ensembles on dev (threshold 0.5; halves = fixed random split, seed 0):
+
+| Weights | Dev J | R_U | R_S | Halves |
+|---|---|---|---|---|
+| Gemma alone | 90.62 | 96.04 | 94.58 | 90.99 / 90.25 |
+| Qwen-ep2-winstack ×2, XLM-R, mDeBERTa (previous best) | 90.22 | 96.94 | 93.28 | 90.17 / 90.28 |
+| Qwen-ep2 + Gemma 1:1 | 91.32 | 96.66 | 94.66 | 91.74 / 90.90 |
+| **Qwen-ep2-winstack + Gemma 1:1** | **91.56** | 96.84 | 94.72 | 91.82 / 91.30 |
+| Qwen-winstack ×2, Gemma ×2, XLM-R, mDeBERTa | 91.34 | 97.20 | 94.14 | 91.29 / 91.39 |
+| Qwen-winstack, Gemma, XLM-R, mDeBERTa 1:1:1:1 | 90.44 | 96.90 | 93.54 | 90.69 / 90.19 |
+
+Once two LLMs are in, the encoders no longer help. New best: Qwen-ep2-winstack + Gemma 1:1, zip
+`dev91.56__qwen-ep2-winstack_gemma3-4b_1-1__devtest.zip`.
+
 ### Codabench uploads (dev-test phase)
 | Date | File | Dev J (ours) | Dev-test J (Codabench) | Rank |
 |---|---|---|---|---|
