@@ -257,7 +257,8 @@ Equal weights were kept: no tuning, and within 0.02 of the best. New reference z
 | Date | File | Dev J (ours) | Dev-test J (Codabench) | Rank |
 |---|---|---|---|---|
 | Dec 7 | dev90.22__qwen-ep2-winstack_xlmr_mdeberta_2-1-1__devtest.zip | 90.22 | 90.94 | 31 |
-| Dec 7 | dev91.56__qwen-ep2-winstack_gemma3-4b_1-1__devtest.zip | 91.56 | **92.28** | 26 |
+| Dec 7 | dev91.56__qwen-ep2-winstack_gemma3-4b_1-1__devtest.zip | 91.56 | 92.28 | 26 |
+| Dec 8 | dev92.38__qwen35_gemma3_qwen3-winstack_1-1-1__devtest.zip | 92.38 | **92.76** | |
 
 Dev tracks dev-test (+0.72 here; XLM-R alone matched exactly), so dev stays the selection set.
 Gap to 5th place (96.26): 5.32 points.
