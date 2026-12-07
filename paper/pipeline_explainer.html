@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LangCode Task 2 Pipeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a technical walkthrough a teammate reads before joining the project
+   IDEA a transit line map: a prompt rides from raw CSV to a checked submission, stopping at each stage
+   PICTURE the route drawn large, then the score climbing stop by stop on one shared axis
+   COLOUR plum-black ground, white ink, rose for our best system, dusk for earlier steps
+   TYPE Inter Tight 300 for titles and big figures, Inter for text
+   LAYOUT laptop: title and finding over the full-width route, score chart beneath; phone: route turns vertical */
+:root{color-scheme:dark;--bg:#1a0f1f;--panel:#24162b;--ink:#f6f0f8;--soft:#c9bccf;--rose:#ff8fa3;--dusk:#8f7aa8;--line:#3b2a44}
+:root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;font-weight:300;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,52px)}
+h2{font-size:clamp(24px,3vw,32px);margin-top:.2em}
+h3{font-size:17px;margin:0 0 .3em}
+p{max-width:70ch;margin:0 0 1em}
+.lead{font-size:18px;color:var(--soft)}
+.lead b{color:var(--ink)}
+.nav{display:flex;gap:18px;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);font-size:14px}
+.nav a{color:var(--soft);text-decoration:none;flex:none}.nav a:hover{color:var(--rose)}
+@media(min-width:900px){.nav{position:sticky;top:0;background:var(--bg);z-index:2}}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px;margin:24px 0 8px}
+.fig-n{font-family:"Inter Tight";font-weight:300;font-size:clamp(30px,4vw,44px);line-height:1;white-space:nowrap}
+.fig-l{font-size:14px;color:var(--soft)}
+.best{color:var(--rose)}
+/* route */
+.route{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:relative;margin-top:32px}
+.route::before{content:"";position:absolute;left:7%;right:7%;top:23px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--dusk),var(--rose))}
+.stop{position:relative;text-align:center;padding:0 6px}
+.dot{width:52px;height:52px;margin:0 auto 12px;border-radius:50%;background:var(--bg);border:6px solid var(--dusk);display:grid;place-items:center;font-weight:600;font-size:15px;position:relative}
+.stop:nth-child(n+4) .dot{border-color:var(--rose)}
+.stop h3{font-size:15px}
+.stop p{font-size:13.5px;color:var(--soft);margin:0}
+.code{font:13px/1.4 ui-monospace,Consolas,monospace;color:var(--rose);overflow-wrap:anywhere}
+@media(max-width:760px){.route{grid-template-columns:1fr;gap:18px}.route::before{left:23px;right:auto;top:20px;bottom:20px;width:6px;height:auto;background:linear-gradient(180deg,var(--dusk),var(--rose))}.stop{display:grid;grid-template-columns:52px 1fr;gap:14px;text-align:left;padding:0}.dot{margin:0}}
+/* score chart */
+.chart{margin-top:20px}
+.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 4.2em;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
+.row .lbl{font-size:14.5px}
+.row .lbl small{display:block;color:var(--soft);font-size:13px}
+.track{position:relative;height:28px}
+.track::before{content:"";position:absolute;left:0;right:0;top:13px;height:2px;background:var(--line)}
+.mark{position:absolute;top:6px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--dusk);border:2px solid var(--bg)}
+.mark.ens{background:var(--soft)}
+.mark.top{background:var(--rose);width:20px;height:20px;top:4px;margin-left:-10px}
+.goal{position:absolute;top:-4px;bottom:-4px;border-left:2px dashed var(--rose);opacity:.7}
+.val{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.axis{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 4.2em;gap:12px;font-size:13px;color:var(--soft);padding-top:6px}
+.axis .ticks{position:relative;height:18px}.axis .ticks span{position:absolute;transform:translateX(-50%)}
+.key{font-size:13px;color:var(--soft);margin-top:10px;display:flex;flex-wrap:wrap;gap:16px}
+.key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+@media(max-width:600px){.row,.axis{grid-template-columns:minmax(0,1fr) 3.6em}.row .track,.axis .ticks{grid-column:1/-1;grid-row:2}.axis>span:first-child{display:none}}
+/* sections */
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,30em),1fr));gap:20px 40px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--soft);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+ul{padding-left:1.2em;margin:0 0 1em}li{margin:.25em 0}
+.tag{display:inline-block;font-size:13px;border:1px solid var(--rose);color:var(--rose);border-radius:999px;padding:1px 10px;margin-bottom:8px}
+footer{color:var(--soft);font-size:13px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+</head>
+<body>
+<nav class="nav"><a href="#task">The task</a><a href="#route">Pipeline</a><a href="#stages">Stage by stage</a><a href="#scores">Scores</a><a href="#fit">Overfitting?</a><a href="#novel">Novelty</a><a href="#rules">Rules</a></nav>
+
+<section class="band" id="task"><div class="wrap">
+<h1>Each step of our pipeline raised the dev score, from 59 to 90.2</h1>
+<p class="lead">LangCode 2027 Shared Task 2: label each <b>code-mixed or transliterated</b> prompt (10 languages) as <b>safe (S)</b> or <b>unsafe (U)</b>. Score = R_U + R_S − 100, where R_U and R_S are the recall on unsafe and safe prompts. Every number on this page comes from our runs, scored with the organisers' scorer on the 10,000 labelled dev prompts. None of these models has seen those prompts in training.</p>
+<div class="figs">
+<div><div class="fig-n">59.26</div><div class="fig-l">BERT-base baseline</div></div>
+<div><div class="fig-n">89.60</div><div class="fig-l">Best single model: Qwen3-4B QLoRA</div></div>
+<div><div class="fig-n best">90.22</div><div class="fig-l">Current best: ensemble + window pooling</div></div>
+<div><div class="fig-n">96.26</div><div class="fig-l">5th place on the leaderboard (target)</div></div>
+</div>
+</div></section>
+
+<section class="band" id="route" style="padding-top:0"><div class="wrap">
+<h2>One prompt's path through the pipeline</h2>
+<div class="route">
+<div class="stop"><div class="dot">1</div><div><h3>Data</h3><p>train 20k, dev 10k (labelled), dev-test 10k, test 30k (Jan 8)</p></div></div>
+<div class="stop"><div class="dot">2</div><div><h3>Clean</h3><p>drop the 26 duplicate prompts in train; never touch test labels</p></div></div>
+<div class="stop"><div class="dot">3</div><div><h3>Tokenise</h3><p>512 tokens; long prompts keep the first ¾ and last ¼</p></div></div>
+<div class="stop"><div class="dot">4</div><div><h3>Models</h3><p>XLM-R-large, mDeBERTa-v3, Qwen3-4B with QLoRA</p></div></div>
+<div class="stop"><div class="dot">5</div><div><h3>P(U)</h3><p>each model writes a probability of "unsafe" per prompt</p></div></div>
+<div class="stop"><div class="dot">6</div><div><h3>Ensemble</h3><p>weighted average 2 : 1 : 1, predict U if ≥ 0.5</p></div></div>
+<div class="stop"><div class="dot">7</div><div><h3>Submit</h3><p>submission.csv in a zip, checked with the official scorer</p></div></div>
+</div>
+</div></section>
+
+<section class="band" id="stages" style="background:var(--panel)"><div class="wrap">
+<h2>What runs at each stage, and the script that runs it</h2>
+<div class="two">
+<div>
+<h3>Shared helpers: <span class="code">src/common.py</span></h3>
+<p>Loads the CSVs, computes the Safety Score, finds the best threshold, wraps the official scorer, writes and checks submission zips, and adds every run to <span class="code">experiments/log.csv</span>. It imports <span class="code">pyarrow</span> first, which fixes a Windows crash.</p>
+<h3>Encoders: <span class="code">src/train_encoder.py</span></h3>
+<p>Fine-tunes the whole model with a classification head. bf16 mixed precision with fp32 master weights, gradient checkpointing, and frozen word embeddings for XLM-R so it fits in 8 GB. Each epoch it scores dev and keeps the best epoch's probabilities.</p>
+<h3>LLM: <span class="code">src/train_llm.py</span></h3>
+<p>QLoRA: the 4B model is loaded in 4-bit (NF4) and frozen, and only small LoRA adapters (rank 16, 33M parameters) plus the classification head are trained. Batches are grouped by length so short prompts aren't padded to 512, and <span class="code">--init_adapter</span> continues from a saved adapter, which is how the second pass ran.</p>
+</div>
+<div>
+<h3>Ensemble: <span class="code">src/ensemble.py</span></h3>
+<p>Averages the saved P(U) files with weights, scores the result on dev and writes a checked zip. Models never see each other's predictions; only their outputs are averaged.</p>
+<h3>Analysis and figures</h3>
+<p><span class="code">src/analyze.py</span> breaks dev errors down by script and prompt length. <span class="code">src/plot_progress.py</span> rebuilds the score figure for the paper from the saved predictions, so the figure always matches the runs.</p>
+<h3>Hardware and cost</h3>
+<p>One laptop RTX 4060 (8 GB). XLM-R: about 28 min/epoch, 6.7 GB. mDeBERTa: about 30 min/epoch, 5.6 GB. Qwen3-4B QLoRA: 230–290 min per pass, 5.3 GB, in the laptop's "Silent" power mode.</p>
+<h3>Why dev is trusted</h3>
+<p>XLM-R scored 85.60 on dev and 85.6 on the Codabench dev-test leaderboard, so dev results carry over to dev-test.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="scores"><div class="wrap">
+<h2>The score climbs at every stop; the leaderboard's top 5 is still 6 points away</h2>
+<div class="chart" id="chart"></div>
+<div class="axis"><span></span><div class="ticks" id="ticks"></div><span></span></div>
+<div class="key"><span><i style="background:var(--dusk)"></i>single model</span><span><i style="background:var(--soft)"></i>ensemble</span><span><i style="background:var(--rose)"></i>current best</span><span>dashed line: 5th place on the leaderboard, 96.26</span></div>
+<div class="scroll" style="margin-top:26px">
+<table>
+<thead><tr><th>Step</th><th>What changed</th><th class="n">Dev score</th><th class="n">R_U</th><th class="n">R_S</th></tr></thead>
+<tbody id="tbl"></tbody>
+</table>
+</div>
+</div></section>
+
+<section class="band" id="fit" style="background:var(--panel)"><div class="wrap">
+<h2>The second pass still generalises, but a third would likely start to overfit</h2>
+<div class="two">
+<div>
+<p>Overfitting means training gets better while unseen data gets worse. Dev is unseen, and on dev the second pass improved:</p>
+<div class="scroll"><table>
+<thead><tr><th>Dev measure</th><th class="n">1 pass</th><th class="n">2 passes</th></tr></thead>
+<tbody>
+<tr><td>Safety Score</td><td class="n">87.98</td><td class="n">89.60</td></tr>
+<tr><td>Errors (of 10,000)</td><td class="n">601</td><td class="n">520</td></tr>
+<tr><td>Log-loss (lower is better)</td><td class="n">0.1398</td><td class="n">0.1372</td></tr>
+<tr><td>Calibration error (ECE)</td><td class="n">0.0105</td><td class="n">0.0225</td></tr>
+<tr><td>Wrong with confidence above 0.99</td><td class="n">10</td><td class="n">46</td></tr>
+</tbody></table></div>
+</div>
+<div>
+<p><b>Still generalising:</b> score, error count and log-loss all improved on prompts the model never saw. The gain holds on both random halves of dev (+1.28 and +1.95). The second pass fixed 172 errors and introduced 91.</p>
+<p><b>Early warning:</b> the model is becoming over-confident. Calibration error doubled, and confident mistakes rose from 10 to 46. Training loss (0.10) is now well below dev log-loss (0.14). Log-loss barely moved, so more passes on the same data are unlikely to help. More data (train + dev for the final model) or a different view of the data should help more.</p>
+<p>We chose nothing by looking at dev-test, and the decision threshold stays at 0.5 because tuning it on dev never beat 0.5 on held-out halves.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="novel"><div class="wrap">
+<h2>Proposed novelty: target the two weaknesses our error analysis found</h2>
+<div class="two">
+<div class="panel"><span class="tag">Idea 1 · tested Dec 7</span>
+<h3>Window-pooled risk for long prompts</h3>
+<p>We cut the 676 long dev prompts into overlapping 512-token windows and scored every window. Simple rules hurt: taking the maximum window catches 99% of unsafe long prompts but flags most safe ones (R_S 32), because one window read out of context often looks unsafe. The last window alone is as good as head+tail (63.3), the first alone only 12.2: <b>the deciding request sits at the end</b>. A small logistic combiner over window statistics, scored out-of-fold on dev, lifts long-prompt J from 63.3 to 68.9 and overall dev from 89.60 to 89.98. In the ensemble the gain is small: 90.06 → 90.22.</p></div>
+<div class="panel"><span class="tag">Idea 2 · main contribution</span>
+<h3>Script-invariant consistency training</h3>
+<p>The same request appears in native script, in romanised form and code-mixed with English. Build a second view of each <i>training</i> prompt (romanised with uroman, or native script ↔ Latin) and train the LLM to give both views the same P(U) (a KL consistency term). This targets the task's core difficulty directly and fits an ablation table (no view, augmentation only, consistency).</p></div>
+<div class="panel"><span class="tag">Idea 3 · supporting</span>
+<h3>Error-aware second pass</h3>
+<p>The second pass helped (+1.62). Instead of replaying all of train, replay the examples the first pass found hardest, weighted by their loss, and compare with a plain second pass at the same cost.</p></div>
+<div class="panel"><span class="tag">Model plan</span>
+<h3>Qwen3.5-4B, the newer model</h3>
+<p>Qwen3.5 uses linear attention and needs the <span class="code">fla</span> kernels. Without them our smoke test ran at about 447 min/epoch (3× slower than Qwen3-4B). Next step: install the kernels and re-measure, and train it only if it lands near Qwen3-4B's speed. We are not running 8B models on this laptop.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="rules" style="background:var(--panel)"><div class="wrap">
+<h2>Rules we keep, so the paper can defend every number</h2>
+<ul>
+<li>Every prompt is labelled by the system on its own: no pseudo-labelling, clustering or matching across test prompts, and no lookup that copies train labels.</li>
+<li>No looking up dev-test or test prompts in MALICE or its source datasets. Every public model we use is listed in the paper.</li>
+<li>One Codabench account, submitting as "Yourself". The test phase (Jan 8–24) allows 10 uploads in total, and the last one counts.</li>
+<li>Only measured numbers go into the plan and the paper, including negative results such as the fixed window-pooling rules.</li>
+</ul>
+<footer>Scores: official scorer, dev split, threshold 0.5. Source files: <span class="code">PLAN.md</span>, <span class="code">experiments/log.csv</span>, <span class="code">paper/progress.csv</span>.</footer>
+</div></section>
+
+<script>
+{
+const steps=[
+ ["BERT-base","baseline, 256 tokens",59.26,84.62,74.64,"s","English-only starter model"],
+ ["XLM-R-large","512 tokens, head+tail",85.60,94.54,91.06,"s","multilingual encoder, longer context"],
+ ["+ mDeBERTa-v3","2-model average",86.16,95.86,90.30,"e","second encoder, averaged"],
+ ["Qwen3-4B QLoRA","1 pass",87.98,95.92,92.06,"s","4B LLM as a classifier, 4-bit + LoRA"],
+ ["Qwen3-4B QLoRA","2nd pass",89.60,96.46,93.14,"s","continue from saved adapter, lr 5e-5"],
+ ["Ensemble 2:1:1","Qwen + XLM-R + mDeBERTa",90.06,96.76,93.30,"e","Qwen weighted twice the encoders"],
+ ["+ window pooling","learned, long prompts only",90.22,96.94,93.28,"t","long prompts scored window by window, combined by a small learned model"]];
+const lo=50,hi=100,pos=v=>((v-lo)/(hi-lo)*100).toFixed(2)+"%",goal=96.26;
+document.getElementById("chart").innerHTML=steps.map(s=>
+ `<div class="row"><div class="lbl">${s[0]}<small>${s[1]}</small></div><div class="track"><span class="goal" style="left:${pos(goal)}"></span><span class="mark ${s[5]==="e"?"ens":s[5]==="t"?"top":""}" style="left:${pos(s[2])}"></span></div><div class="val${s[5]==="t"?" best":""}">${s[2].toFixed(2)}</div></div>`).join("");
+document.getElementById("ticks").innerHTML=[50,60,70,80,90,100].map(t=>`<span style="left:${pos(t)}">${t}</span>`).join("");
+document.getElementById("tbl").innerHTML=steps.map(s=>`<tr><td>${s[0]} <span style="color:var(--soft)">(${s[1]})</span></td><td>${s[6]}</td><td class="n">${s[2].toFixed(2)}</td><td class="n">${s[3].toFixed(2)}</td><td class="n">${s[4].toFixed(2)}</td></tr>`).join("");
+}
+</script>
+</body>
+</html>

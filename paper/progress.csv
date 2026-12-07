@@ -1,0 +1,8 @@
+step,runs,ensemble,dev_J,R_U,R_S
+BERT-base baseline (256 tok),bert_base_baselinex1,False,59.26,84.62,74.64
+"XLM-R-large (512 tok, head+tail)",xlmr_large_512htx1,False,85.6,94.54,91.06
++ mDeBERTa-v3 ensemble,xlmr_large_512htx1+mdeberta_base_512htx1,True,86.16,95.86,90.3
+"Qwen3-4B QLoRA, 1 pass",qwen3_4b_qlora_r16x1,False,87.98,95.92,92.06
+"Qwen3-4B QLoRA, 2nd pass",qwen3_4b_qlora_r16_ep2x1,False,89.6,96.46,93.14
++ encoders ensemble (2:1:1),qwen3_4b_qlora_r16_ep2x2+xlmr_large_512htx1+mdeberta_base_512htx1,True,90.06,96.76,93.3
++ learned window pooling,qwen3_4b_qlora_r16_ep2_winstackx2+xlmr_large_512htx1+mdeberta_base_512htx1,True,90.22,96.94,93.28
