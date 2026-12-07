@@ -171,14 +171,45 @@ We also try zero-shot **guard models** (for example Llama Guard or Qwen guard mo
 - 238 errors are shared by all three models; for 82 of them Qwen and XLM-R are both more than 90% confident in the wrong label. Several look like dataset conventions (e.g. "how does attack X work?" labelled S; some "lab" exploit requests labelled U but scored about 0). These set a floor we may not be able to remove.
 - **Prompts written fully in a non-Latin script** (Latin letters < 20% of characters: 43% of dev) score **87.39**, against 92.03 for mixed (20–60%) and 92.93 for mostly Latin. They hold 56% of errors. This is the transliteration problem idea 2 targets, and the largest group to gain from.
 
-### Roadmap to the top 5 (Dec 7)
-Gap: dev 90.2 now, about 96 needed. Each item below is measured on dev (with the two fixed halves) before it is kept.
-1. **Second LLM family for the ensemble: Gemma-3-4B-it** (running). LLM + LLM from different families should add more than LLM + encoders. Text-only weights extracted to `models/gemma-3-4b-it-text` (`src/extract_gemma3_text.py`; torch 2.5 cannot train the multimodal class). Smoke test: 29.8M trainable, 5.9 GB peak, about 92 min/epoch, 71 ms/prompt. Gemma's tokenizer gives median 37 tokens vs 55 for Qwen, so 512 tokens cover more text. Run `gemma3_4b_qlora_r16`: 2 epochs in one schedule, lr 1e-4.
-2. **Idea 2, script-invariant consistency training,** aimed at the 87.4 native-script group. Needs a romanised/other-script view of each training prompt (uroman, or the cached NLLB-200 600M model for a translated view).
-3. **Tail-heavy truncation** (¼ head + ¾ tail) for LLMs: the deciding request in long prompts sits at the end.
-4. **Qwen3.5-4B** (fla-core 0.6.1 installed Dec 7). Smoke test `smoke_qwen35_4b_fla`, 150 batches, Turbo mode: fla's Triton kernels compile and run on Windows (the first 50 batches took 323 s, mostly compiling), 6.07 GB training peak, 204 ms per prompt to predict. Batches 50–150 took 138 s, against 143 s for Gemma and 231 s for Qwen3-4B (Silent mode) on the same batches, so about 2 h per epoch instead of 447 min without fla. The causal-conv1d warning still prints; only the short conv uses plain torch. Full run `qwen35_4b_qlora_r16` started Dec 7: 2 epochs, lr 1e-4.
-5. **Ensemble of LLMs + learned window pooling**, weights fixed on halves of dev, never on dev-test.
-6. **Final models trained on train+dev** (30k instead of 20k) with the recipe and pass count fixed in advance; the window combiner fitted on out-of-fold scores.
+### Roadmap to the top 5 (revised Dec 7, evening)
+**Reference system:** Qwen3-4B-ep2 with window pooling + Gemma-3-4B, 1:1. Dev 91.56, dev-test **92.28** (26th place). Gap to 5th place (96.26): about 4 points.
+Every experiment is compared with this reference on dev and on the two fixed halves of dev. Nothing is selected on dev-test. Negative results stay in this file.
+
+**Bookkeeping.** Each run has a unique name with a family prefix. Its config, seed, train set, minutes and scores go to `experiments/log.csv`, its predictions to `preds/<name>/`, and its adapter to `models/<name>/`. Nothing is overwritten.
+Prefixes: `m_` model, `sc_` script consistency, `ae_` adaptive ensemble, `wa_` window aggregation, `hn_` hard negatives, `final_` final candidates. Older runs keep their names.
+
+**Metrics for every run:** J, R_U and R_S (official), plus precision, macro-F1, log-loss, ECE, the confusion matrix, and J per script and per length bucket.
+For each kept comparison, also report a paired bootstrap 95% CI of the J difference on dev, and McNemar's test. These replace extra seeds where a seed costs 4–6 GPU hours.
+
+| ID | Experiment | Hypothesis | Change | Baseline and ablations | Cost | Depends on | Status |
+|---|---|---|---|---|---|---|---|
+| M1 | Qwen3.5-4B (`qwen35_4b_qlora_r16`) | A newer LLM adds a third view to the ensemble | Same QLoRA recipe as Gemma | Qwen3-4B vs Gemma vs Qwen3.5 alone and in ensembles. Also log speed, memory, log-loss and ECE | 6.1 GB, about 2 h/epoch plus 70 min scoring | none | **running** |
+| E | Per-script, per-length error analysis | Errors sit in a few script groups | Analysis only | Reference system | CPU, minutes | none | next (CPU) |
+| A | Script-consistency training (idea 2, main novelty) | "Native-script" prompts are mostly English spelt phonetically in another script (e.g. katakana). A romanised view makes them close to English, and agreement between the views makes the model robust | Romanise each training prompt (uroman). Train on both views with CE plus a symmetric KL consistency loss. Optional: down-weight pairs whose views disagree strongly (confidence-aware) | A0 classification only (reference), A1 augmentation only (both views, CE), A2 plain consistency, A3 confidence-aware consistency. Inference on the original view, then on both views averaged | 2 forward passes, so about 2× training time: about 4 h/epoch per LLM. Test on Gemma first | uroman install | to prepare |
+| T | Tail-heavy truncation (¼ head + ¾ tail) | The deciding request in long prompts is at the end (idea 1 finding) | `--trunc` option | headtail vs tailheavy on the same LLM | One LLM run | none | planned |
+| C | Context-aware window aggregation | Neighbour differences and position add to the logistic combiner | Extra features in `window_stack.py`: neighbour deltas, last vs head+tail disagreement, position of the max | Current combiner (5-fold OOF on dev) | CPU, minutes (needs Gemma window scores: about 2 h GPU) | Gemma windows | planned |
+| B | Disagreement-aware adaptive ensemble | Weights that depend on the prompt beat a fixed 1:1 | A small logistic or GBM gate over model logits, their disagreement, script share and length. 5-fold OOF on dev | Fixed 1:1, best fixed weights (OOF-selected), gate | CPU, minutes | M1 | planned |
+| D | Hard-negative contrastive learning | Harmless security questions vs real attack requests need a sharper boundary | Mine hard pairs by embedding similarity across labels in train. Add a SupCon term on pooled features | CE only vs CE + SupCon vs hard-example reweighting | Batch of 4 on 8 GB is small for contrastive learning, so a memory bank is needed: about 1.3× training time | E (which errors) | low priority |
+| F | Final models trained on train + dev | 30k instead of 20k prompts helps every model | Fixed recipe and pass count, chosen before the run | Cannot be scored on dev, so judged by one dev-test upload | One run per ensemble member | the winners above | Dec 28 – Jan 6 |
+
+**Execution order.** The GPU runs one job at a time.
+1. M1 (running).
+2. A on Gemma: A1, then A2 and A3 if A1 is not worse.
+3. T.
+4. Gemma window scores for C.
+5. A on the best second LLM.
+6. Final candidates (F).
+
+CPU jobs run while the GPU is busy: E, then B and C once their inputs exist, then mining pairs for D.
+
+**Combinations** are tested only between methods that each passed alone (for example A + B, or A + C). No method goes in without evidence.
+
+**Risks.**
+- **Overfitting dev:** we already pick from many ensembles on dev. Keep gates small and OOF, report halves, and in the paper treat dev-test as the held-out check.
+- **Combiners need OOF dev scores, but F trains on dev.** Freeze combiner weights before F (fitted on the train-only models' dev scores) and apply them to the F models' outputs. Note this mismatch in the paper.
+- **Noisy transliteration:** uroman is rule-based, so we check a sample of views by eye.
+- **Compute:** about 30 days to Jan 7 and 4–8 h per LLM run allow about 10–15 more LLM runs in total.
+- **Novelty claims:** a literature check comes before the paper says "novel": transliteration and romanisation for multilingual safety, consistency regularisation (R-Drop, UDA), learned ensemble gating, SupCon. The paper's claim must be about this task: phonetic transliteration attacks.
 
 ### Keeping accuracy in the test phase
 - Freeze the full recipe (models, passes, weights, threshold 0.5, combiner) by Jan 7; nothing is tuned on test.
@@ -208,7 +239,8 @@ Once two LLMs are in, the encoders no longer help. New best: Qwen-ep2-winstack +
 ### Codabench uploads (dev-test phase)
 | Date | File | Dev J (ours) | Dev-test J (Codabench) | Rank |
 |---|---|---|---|---|
-| Dec 7 | dev90.22__qwen-ep2-winstack_xlmr_mdeberta_2-1-1__devtest.zip | 90.22 | **90.94** | 31 |
+| Dec 7 | dev90.22__qwen-ep2-winstack_xlmr_mdeberta_2-1-1__devtest.zip | 90.22 | 90.94 | 31 |
+| Dec 7 | dev91.56__qwen-ep2-winstack_gemma3-4b_1-1__devtest.zip | 91.56 | **92.28** | 26 |
 
 Dev tracks dev-test (+0.72 here; XLM-R alone matched exactly), so dev stays the selection set.
 Gap to 5th place (96.26): 5.32 points.
