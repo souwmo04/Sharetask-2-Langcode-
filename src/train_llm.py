@@ -84,7 +84,19 @@ def parse():
     a.add_argument("--init_adapter", default=None,
                    help="continue training from a saved LoRA adapter (models/<name>); new optimizer and schedule")
     a.add_argument("--no_group_by_length", dest="group_by_length", action="store_false")
+    a.add_argument("--aug_rom", action="store_true",
+                   help="experiment A1: add the romanised copy of each training prompt (data/processed/train_rom.csv), same label")
+    a.add_argument("--score_rom", action="store_true",
+                   help="also score the romanised view of dev and --predict with the final model; save <split>_rom.csv "
+                        "and report J for the romanised view and for the average of both views")
     return a.parse_args()
+
+
+def rom_view(split, df):
+    """Romanised prompts for df (made per prompt by src/romanize.py), in df's order."""
+    r = pd.read_csv(os.path.join(os.path.dirname(RAW), "processed", f"{split}_rom.csv"), dtype={"id": str},
+                    keep_default_na=False).set_index("id").prompt_rom
+    return df.id.astype(str).map(r)
 
 
 def main():
@@ -98,6 +110,14 @@ def main():
     if args.train_on == "train+dev":
         train = pd.concat([train, dev], ignore_index=True)
     train = dedupe(train)
+    if args.aug_rom:
+        if args.train_on != "train":
+            raise SystemExit("--aug_rom needs romanised dev views for train+dev; build them into one file first")
+        rom = train.assign(prompt=rom_view("train", train))
+        assert rom.prompt.notna().all(), "missing romanised training prompts"
+        rom = rom[rom.prompt.astype(str) != train.prompt.astype(str)]
+        print(f"aug_rom: adding {len(rom)} romanised copies (label kept)", flush=True)
+        train = pd.concat([train, rom], ignore_index=True)
     if args.dev_limit:
         dev = dev.iloc[:args.dev_limit].reset_index(drop=True)
     wrap = (lambda s: TEMPLATE.format(prompt=s)) if args.template else (lambda s: s)
@@ -219,6 +239,22 @@ def main():
             meta["official_dev_at_0.5"] = off
         for k in ("dev_J@0.5", "R_U@0.5", "R_S@0.5", "thr", "dev_J@thr", "R_U@thr", "R_S@thr"):
             row[k] = best[k]
+    if args.score_rom and args.train_on == "train":
+        # romanised view, scored with the final model (equal to the best one when epochs == 1)
+        for split, df, p_orig in (("dev", dev, best["p_dev"]), (args.predict, unl, best["p_unl"])):
+            enc = encode(tok, rom_view(split, df).fillna("").map(wrap), args.max_len, args.trunc)
+            p_rom = predict(model, enc, args.eval_bs, pad_id, dtype, device)
+            out = pd.DataFrame({"id": df.id, "p_u": p_rom})
+            if split == "dev":
+                out.insert(1, "y", df.y)
+                for view, p in (("rom", p_rom), ("avg", (p_rom + p_orig) / 2)):
+                    j, ru, rs = safety(df.y, (p >= 0.5).astype(int))
+                    meta[f"dev_J@0.5_{view}"] = round(j, 2)
+                    print(f"dev view {view}: J@0.5 {j:.2f} (R_U {ru:.2f}, R_S {rs:.2f})", flush=True)
+            out.to_csv(os.path.join(out_dir, f"{split}_rom.csv"), index=False)
+        row["method"] += " +score_rom"
+    if args.aug_rom:
+        row["method"] += " +aug_rom"
     save_json(meta, os.path.join(out_dir, "meta.json"))
     log_experiment(row)
     print("done:", row, flush=True)
