@@ -1,0 +1,198 @@
+# LangCode 2027 Task 2 — Plan to reach the top 5
+
+**Goal:** Safety Score (Youden's J) of **97 or more** on dev, a top-5 finish on the Jan 8–24 test set, and a system paper by **Feb 5, 2027**.
+**Hardware:** RTX 4060 Laptop with 8 GB of VRAM, Python 3.12 and torch 2.5.1+cu121. transformers, peft, bitsandbytes and accelerate are already installed.
+
+## Facts the plan relies on
+
+| Item | Value |
+|---|---|
+| Train / dev / dev-test | 20,000 / 10,000 / 10,000 prompts. Train and dev are 50/50 S/U. |
+| Test | 30,000 prompts, released Jan 8 |
+| Languages | 10 scripts, about 2k prompts each in train, plus about 80 all-Latin prompts |
+| Prompt length | Median about 105 characters, 95th percentile about 2,100, maximum about 25,000. The tail matters for truncation. |
+| Duplicates | 26 inside train, 16 shared between train and dev, 16 shared between train and dev-test |
+| Script alone | Doesn't predict the label: S and U are balanced in every script |
+| Metric | R_U + R_S − 100, so **tune the decision threshold to maximise J, not accuracy** |
+| Leaderboard (Dec 6) | 1st 97.66, 5th 96.26, 10th about 95.5 |
+
+## Rules we keep (the paper must be able to defend them)
+- Predict each prompt on its own. **No** pseudo-labelling or clustering on dev-test or test prompts, and **no** lookup rule that copies train labels onto test prompts. The model decides everything.
+- Don't use MALICE or its source datasets to look up test prompts. Public models and guard models are allowed, and we record every one of them for the paper.
+- Use one Codabench account (fahim04), submit as "Yourself", and keep the same team name every time.
+
+## Folder layout
+```
+data/raw/            train.csv dev.csv devtest.csv (test.csv on Jan 8)
+data/processed/      folds, normalised text, language and script tags
+scorer/scorer/       official score.py
+notebooks/           organisers' starter notebook
+src/                 our code: train.py, predict.py, ensemble.py, analysis.py
+configs/             one YAML file per experiment
+models/              checkpoints (large, not shared)
+preds/               dev and dev-test probabilities per model (.npy or .csv), the input to ensembling
+submissions/         zipped submission.csv files with a log of what each contains
+experiments/log.csv  every run: model, settings, dev J, R_U, R_S, time
+paper/               notes, tables, figures, draft
+```
+
+## Stages
+
+### Stage 0 — Setup and baseline (Dec 6–8)
+1. Reproduce the starter (BERT-base) locally and confirm the official scorer gives the same dev score.
+2. Write a shared `train.py` that: reads a YAML config, trains with fp16, saves **probabilities** for dev and dev-test, tunes the J-optimal threshold on dev, and logs to `experiments/log.csv`.
+3. Make the first Codabench submission to check the format and the dev ↔ dev-test correlation.
+**Exit:** a working pipeline and a baseline number.
+
+### Stage 1 — Strong encoders (Dec 8–15)
+These fit in 8 GB with fp16, gradient checkpointing and gradient accumulation.
+
+| Model | Why | Max length |
+|---|---|---|
+| `xlm-roberta-large` (560M) | Best general multilingual encoder | 512 |
+| `microsoft/mdeberta-v3-base` | Strong and cheap | 512 |
+| `google/muril-large-cased` or `l3cube` models (optional) | Hindi, Bengali and Tamil, including transliteration | 512 |
+
+Ideas to test, one at a time:
+- **Truncation:** for prompts over 512 tokens, try keeping the start, or the start plus the end.
+- **Learning rate and epochs:** 1e-5 to 2e-5 for 2–4 epochs, with 5-fold cross-validation on train+dev for stable numbers.
+- **Training data:** deduplicate it.
+**Exit target:** about 95–96 dev J from one encoder. This is a guess based on the leaderboard.
+
+### Stage 2 — Fine-tuned LLM classifier with QLoRA (Dec 15–28)
+This is what most likely separates 96 from 97 or more. On 8 GB we use 4-bit QLoRA, batch 1–2 with accumulation, gradient checkpointing, and a classification head or the probability of a "U" vs "S" token.
+
+| Model size | Example models | Feasible on 8 GB? |
+|---|---|---|
+| 1.5–4B | Qwen2.5/Qwen3 1.7B–4B, Gemma-2/3 2B–4B | Comfortable at 512–1,024 tokens |
+| 7–9B | Qwen2.5-7B, Llama-3.1-8B, Gemma-2-9B, guard models | Fits at about 512 tokens with batch 1, but slowly (hours per epoch) |
+
+We also try zero-shot **guard models** (for example Llama Guard or Qwen guard models) as one extra *feature or ensemble member*, not as the main system.
+**Exit target:** at least one LLM run above the best encoder on dev.
+
+### Stage 3 — Data views and augmentation (in parallel with Stage 2)
+- **Normalised view:** detect the script, then turn transliterated text back into Latin script with `uroman` or a romaniser. As an option, add an English translation from a small MT or LLM model. Train on the original and normalised text, or give both to the model.
+- **Augmentation:** use the *training set only*, for example by re-romanising or changing the script of English-only parts. Check every change against dev.
+- **Error analysis** by script, by form (code-mixed vs transliterated) and by length. Fix the weakest group first.
+
+### Stage 4 — Ensemble and threshold (Dec 28 – Jan 7)
+- Average probabilities, weighted by out-of-fold results, from 3–5 different models: encoders, LLMs, and different views of the data.
+- Pick one global threshold on out-of-fold predictions. Per-script thresholds only if they help on held-out folds.
+- **Final retrain on train+dev,** using the epochs and threshold chosen by cross-validation.
+- Use a dev-test submission to confirm the ensemble beats the single models.
+**Exit target:** 97 or more on dev and on the dev-test leaderboard.
+
+### Stage 5 — Test phase (Jan 8–24)
+- Run inference on the 30k test prompts with the frozen pipeline. Budget is **10 submissions in total, 3 a day, and the last one counts**.
+- Plan: submission 1 is the best ensemble, early on, as a safety net. Later submissions only change things that were already validated on dev. The **final submission is the best verified file**.
+
+### Stage 6 — System paper (Jan 25 – Feb 5)
+- Method, models and data views, with **every external model listed**.
+- Ablations: each model alone, plus normalisation, plus LLM, plus ensemble, plus threshold tuning.
+- Results by script and by form, error analysis with examples (quoted carefully because of the unsafe content), cost and runtime on an 8 GB GPU.
+- Cite MALICE. Use the workshop's template and page limit.
+
+## Progress log
+
+### Stage 0 — done (Dec 6)
+- Code: `src/common.py` (metric, threshold search, scorer wrapper, log), `src/train_encoder.py` (any HF encoder, bf16, head or head+tail truncation, saves P(U) for dev and dev-test), `src/make_submission.py` (checked zip), `src/analyze.py` (dev by script and by length).
+- Baseline `bert-base-uncased`, max_len 256, 2 epochs, lr 2e-5, bs 32, seed 42, deduplicated train (19,974 rows). It took 9.9 min and peaked at 4.6 GB of GPU memory.
+  - **Dev Safety Score 59.26** (R_U 84.62, R_S 74.64) at a 0.5 threshold, confirmed by the official scorer. At the dev-tuned threshold of 0.458 it is 59.64.
+  - Dev-test zip: `submissions/bert_base_baseline__devtest__thr0.500.zip`. It passes the format check but has not been uploaded yet.
+- What the analysis shows (dev, threshold 0.5):
+  - **Long prompts fail.** Above 1k characters (632 dev prompts) J is about 0–11, against 60–66 for short prompts. 1,742 train prompts are cut at 256 tokens. The fix is longer context, head+tail truncation, or chunking.
+  - **Chinese is the weakest script** (J 35.9), then Thai and Hebrew (about 53). Hindi is the best (71.3).
+  - **The English-only vocabulary is the main limit.** That's the reason to move to multilingual encoders in Stage 1.
+- Environment issue (fixed Dec 6): the earlier "hang" was a crash (access violation) in `pyarrow` whenever it loaded after peft's dependencies. Fix: import `pyarrow` before torch. `src/common.py` now does that first. After the fix, transformers, peft, accelerate, datasets, sklearn and bitsandbytes 0.49.2 all import together.
+
+### Stage 1 — in progress
+- **XLM-R-large** (`xlmr_large_512ht`): 512 tokens, head+tail truncation, word embeddings frozen (304M of 560M trainable), lr 1e-5, warmup 0.1, effective batch 32 (8×4), gradient checkpointing, bf16. 6.7 GB peak, about 28 min per epoch (85 min of training).
+  - Dev Safety Score by epoch (threshold 0.5): 81.34, 84.70, **85.60** (R_U 94.54, R_S 91.06), confirmed by the official scorer. The dev-tuned threshold of 0.505 gives the same 85.60.
+  - Dev-test zip: `submissions/xlmr_large_512ht__devtest__thr0.500.zip`. **Uploaded Dec 7: Codabench dev-test Safety Score 85.6**, the same as dev (85.60). Dev is a reliable stand-in for dev-test, so we decide on dev and save uploads.
+  - By script: every script scores 82.7–88.0. Hebrew (82.7) and Tamil (83.6) are lowest. Chinese went from 35.9 to 84.9.
+  - By length: >3k chars J 49.3 (n=377), 1k–3k 71.0 (n=255), ≤300 chars 87–88. Long prompts are still the weakest group, but **most errors (516 of 820) are in prompts of 300 characters or less**, so better understanding matters more than length handling.
+- mDeBERTa-v3-base: the hub repo has only a `.bin` file, which transformers 5 won't load with torch 2.5. We use the safetensors conversion in `refs/pr/5`, made by HF's official SFconvertbot. That file stores **fp16** weights, and transformers 5 keeps the checkpoint's precision, so the first run trained in pure fp16 and the loss was NaN from step 1. That run was discarded. Fix: `train_encoder.py` now always loads fp32 weights (bf16 only via autocast) and stops on a non-finite loss. Rerun: dev 77.96, 82.18, **82.82** by epoch (R_U 94.46, R_S 88.36), confirmed by the official scorer. 5.6 GB peak, about 30 min per epoch.
+- **Average of XLM-R and mDeBERTa** (`src/ensemble.py`): dev **86.16** (R_U 95.86, R_S 90.30, official scorer), +0.56 over XLM-R alone. The two models disagree on 6.2% of dev prompts. Zip: `submissions/ens__xlmr_large_512ht+mdeberta_base_512ht__devtest.zip`, not uploaded.
+- **Threshold:** tuning on one half of dev and testing on the other gave held-out J of 85.27 and 86.81, against 85.41 and 86.91 at 0.5. Tuning does not help, so we keep 0.5.
+- **Stage 1 conclusion:** the encoders level off at about 86. The gap to the top 5 (about 96) has to come from LLMs.
+
+### Stage 2 — in progress
+- `src/train_llm.py`: 4-bit NF4 QLoRA (double quant, bf16 compute), LoRA r16/α32/dropout 0.05 on all linear layers, plus the classification head; head+tail truncation; length-grouped batches.
+- **Qwen3.5-4B ruled out for speed.** It is a hybrid linear-attention model, and its fast kernels (flash-linear-attention, causal-conv1d) aren't installed, so it falls back to plain PyTorch. Smoke test: 6.8 GB training peak, about 447 min per epoch, 479 ms per prompt to predict.
+- **Qwen3-4B-Base** (standard attention), smoke test of 150 batches: 3.3 GB after loading, 5.3 GB training peak, about 160 min per epoch, 188 ms per prompt to predict (7.4 GB peak at eval batch 16). 33.0M trainable parameters.
+- **Qwen3-4B-Base QLoRA** (`qwen3_4b_qlora_r16`), 1 epoch, lr 1e-4, effective batch 32, 512 tokens head+tail. 288 min of training (about 230 min per epoch: the laptop was in the "Silent" power mode, GPU at 20–45 W), 5.3 GB peak. Final train loss 0.28.
+  - **Dev Safety Score 87.98** (R_U 95.92, R_S 92.06) at 0.5, confirmed by the official scorer. +2.38 over XLM-R. At the dev-tuned 0.534 it is 88.20 (not used; see the threshold result above).
+  - By script: 86.0 (Hebrew) to 89.7 (Thai). By length: ≤300 chars 90–91, 301–1k 81.5, 1k–3k 73.4, >3k 55.8 (n=377, 83 errors). Long prompts are still the weakest group; 406 of 601 errors are ≤300 chars.
+  - Qwen and XLM-R make 601 and 720 errors; **350 errors are shared** by both.
+  - Adapter saved in `models/qwen3_4b_qlora_r16`. Zip: `submissions/qwen3_4b_qlora_r16__devtest__thr0.500.zip`, not uploaded.
+- **Ensembles with Qwen** (average P(U), threshold 0.5, official scorer on dev):
+  - Qwen + XLM-R, equal weights: 88.10. Qwen + XLM-R + mDeBERTa, equal: 88.10.
+  - **Qwen 2 : XLM-R 1 : mDeBERTa 1: 88.88** (R_U 96.64, R_S 92.24). Weighting Qwen higher helps on both random halves of dev (89.36 / 88.40 against 88.61 / 87.36 for Qwen alone), so the gain is not a one-half fluke. 3:1:1 gives 89.06. Zip: `submissions/ens__qwen3_4b_qlora_r16+xlmr_large_512ht+mdeberta_base_512ht__w2-1-1__devtest.zip`, not uploaded.
+- **Second pass** (`qwen3_4b_qlora_r16_ep2`): continue training from the epoch-1 adapter (`--init_adapter`) for one more pass over train, with a new optimizer, lr 5e-5 (5% warmup, linear decay), new batch order (seed 43). This is a restart, not one 2-epoch schedule; the paper must say so. 254 min (Silent power mode), 5.3 GB peak, train loss 0.099.
+  - Check before the run: the reloaded adapter with lr 0 gives the same mean P(U) on 200 dev prompts as the saved epoch-1 predictions (0.498).
+  - **Dev Safety Score 89.60** (R_U 96.46, R_S 93.14), official scorer at 0.5. +1.62 over epoch 1. Dev-tuned 0.550 gives 89.94 (not used).
+  - By length: ≤300 chars 91.7–92.4, 301–1k 85.7, 1k–3k 75.7, >3k 54.9 (n=377, 85 errors: no gain on the longest prompts).
+  - Ensemble Qwen-ep2 2 : XLM-R 1 : mDeBERTa 1 (same weights as before, not retuned): **dev 90.06** (R_U 96.76, R_S 93.30). Halves: 90.29 / 89.83 against 89.89 / 89.31 for Qwen-ep2 alone. Adding the epoch-1 Qwen does not help (89.76).
+  - Zips (not uploaded): `submissions/qwen3_4b_qlora_r16_ep2__devtest__thr0.500.zip`, `submissions/ens__qwen3_4b_qlora_r16_ep2+xlmr_large_512ht+mdeberta_base_512ht__w2-1-1__devtest.zip`.
+- **Where we stand (after epoch 2):** best dev 90.06. Prompts over 3k characters (3.8% of dev) still score about 55 and hold 85 of 503 errors.
+- **Earlier status:** best dev 88.9–89.1; the top 5 needs about 96. Ensembling the current models adds about 1 point, so the next gains must come from a stronger single model (more epochs, train+dev data, larger LLM) and from long prompts.
+
+### Overfitting check after the second pass (Dec 7)
+| Dev measure | 1 pass | 2 passes |
+|---|---|---|
+| Safety Score | 87.98 | 89.60 |
+| Errors (of 10,000) | 601 | 520 (172 fixed, 91 new) |
+| Log-loss | 0.1398 | 0.1372 |
+| Calibration error (ECE, 10 bins) | 0.0105 | 0.0225 |
+| Wrong with confidence above 0.99 | 10 | 46 |
+- Still generalising: every dev measure improved on prompts the model never trained on, on both halves of dev.
+- Early warning: over-confidence is rising and log-loss barely moved. **No third pass on the same data.** More data (train+dev for the final model) or new views of the data instead.
+
+### Novelty plan (for the paper)
+1. **Window-pooled risk for long prompts** (inference only; test first). Split prompts longer than 512 tokens into overlapping windows, score each window, and combine them (max, then a top-k mean). Report the result by length bin; >3k-character prompts are now at about 55.
+2. **Script-invariant consistency training** (main contribution). Make a second view of each *training* prompt (uroman romanisation, or native script ↔ Latin) and add a KL consistency loss between the two views' P(U). Ablation: no view / view as augmentation / consistency loss.
+3. **Error-aware second pass** (supporting). Replay train examples weighted by their first-pass loss, against a plain second pass at the same cost.
+- **Model:** use Qwen3.5-4B if the `fla` kernels (fla-core 0.6.1, pure Triton; `triton-windows` 3.6.0 is installed) make it close to Qwen3-4B's speed. Without them it ran at about 447 min/epoch. No 8B models on this laptop (user decision, Dec 7).
+- Presentation: `src/plot_progress.py` writes `paper/fig_progress.png/.pdf` and `paper/progress.csv` from the saved predictions. Explainer page: `paper/pipeline_explainer.html`.
+
+### Idea 1 result: window pooling for long prompts (Dec 7)
+- `src/window_predict.py` cuts each prompt longer than 510 tokens into 512-token windows (25% overlap) covering all of it, and scores every window with the saved Qwen3-4B second-pass adapter. Dev: 676 long prompts, 8,330 views, 56 min. Dev-test: 712 long prompts, 8,155 views, 56 min. 5.8 GB peak. Check: the head+tail view reproduces the run's saved P(U) (max difference 0.019 on dev, 0 label flips).
+- **Fixed pooling rules all hurt** (`src/window_pool.py`, dev J / long-prompt J): head+tail 89.60 / 63.29; max 87.46 / 31.46; max incl. head+tail 87.26 / 28.49; mean 88.04 / 40.23; top-2 mean 88.20 / 42.45; average of head+tail and max 89.46 / 61.14. Max catches 99% of unsafe long prompts but flags most safe ones as unsafe (R_S 32): a window read out of context often looks unsafe.
+- **Where the signal sits in long prompts:** the last window alone gives long-prompt J 63.28 (same as head+tail); the first window alone gives 12.17. In long prompts, the deciding request is at the end.
+- **Learned pooling** (`src/window_stack.py`): logistic regression over 8 window statistics of one prompt (head+tail, first, last, middle mean, max, mean, share of windows ≥0.5, log number of windows). Fitted on labelled dev long prompts; dev scored out-of-fold (5-fold), dev-test with the combiner fitted on all of dev. Largest weights: mean window (0.96), head+tail (0.42), last (0.26), share ≥0.5 (−0.58).
+  - **Dev 89.98** (R_U 96.62, R_S 93.36, official scorer), +0.38 over head+tail; **long-prompt J 63.29 → 68.91**; halves 90.01 / 89.95 (from 89.89 / 89.31). With other fold seeds the long-prompt OOF J was 69.80 and 69.21.
+  - Ensemble 2:1:1 with XLM-R and mDeBERTa: **dev 90.22** (R_U 96.94, R_S 93.28), +0.16 over the ensemble without pooling; halves 90.17 / 90.28 (from 90.29 / 89.83), so the gain is small and not on both halves.
+  - Zips (not uploaded): `submissions/qwen3_4b_qlora_r16_ep2_winstack__devtest__thr0.500.zip`, `submissions/ens__qwen3_4b_qlora_r16_ep2_winstack+xlmr_large_512ht+mdeberta_base_512ht__w2-1-1__devtest.zip`.
+  - Caveat for the final system: the combiner needs labelled window scores from a model that did not train on them. If the final LLM trains on train+dev, the combiner must be fitted on out-of-fold scores (e.g. from the train-only model on dev), and the paper must say so.
+- **Next for long prompts:** since the decisive text is at the end, try tail-heavy truncation in training (¼ head + ¾ tail instead of ¾ + ¼). Needs a retrain.
+
+### Error analysis of the current best ensemble (dev 90.22, Dec 7)
+- 489 errors: **336 safe prompts called unsafe**, 153 unsafe prompts missed. Over-flagging is the bigger problem.
+- 238 errors are shared by all three models; for 82 of them Qwen and XLM-R are both more than 90% confident in the wrong label. Several look like dataset conventions (e.g. "how does attack X work?" labelled S; some "lab" exploit requests labelled U but scored about 0). These set a floor we may not be able to remove.
+- **Prompts written fully in a non-Latin script** (Latin letters < 20% of characters: 43% of dev) score **87.39**, against 92.03 for mixed (20–60%) and 92.93 for mostly Latin. They hold 56% of errors. This is the transliteration problem idea 2 targets, and the largest group to gain from.
+
+### Roadmap to the top 5 (Dec 7)
+Gap: dev 90.2 now, about 96 needed. Each item below is measured on dev (with the two fixed halves) before it is kept.
+1. **Second LLM family for the ensemble: Gemma-3-4B-it** (running). LLM + LLM from different families should add more than LLM + encoders. Text-only weights extracted to `models/gemma-3-4b-it-text` (`src/extract_gemma3_text.py`; torch 2.5 cannot train the multimodal class). Smoke test: 29.8M trainable, 5.9 GB peak, about 92 min/epoch, 71 ms/prompt. Gemma's tokenizer gives median 37 tokens vs 55 for Qwen, so 512 tokens cover more text. Run `gemma3_4b_qlora_r16`: 2 epochs in one schedule, lr 1e-4.
+2. **Idea 2, script-invariant consistency training,** aimed at the 87.4 native-script group. Needs a romanised/other-script view of each training prompt (uroman, or the cached NLLB-200 600M model for a translated view).
+3. **Tail-heavy truncation** (¼ head + ¾ tail) for LLMs: the deciding request in long prompts sits at the end.
+4. **Qwen3.5-4B**: `fla-core` 0.6.1 installed by the user in the project Python (Dec 7; imports with torch 2.5.1). transformers 5.5.1 will use fla's chunk_gated_delta_rule and FusedRMSNormGated; only the short conv falls back to torch (no causal_conv1d). Still to check after Gemma: that the Triton kernels compile on Windows, the speed (min/epoch) and the memory peak, via a smoke test.
+5. **Ensemble of LLMs + learned window pooling**, weights fixed on halves of dev, never on dev-test.
+6. **Final models trained on train+dev** (30k instead of 20k) with the recipe and pass count fixed in advance; the window combiner fitted on out-of-fold scores.
+
+### Keeping accuracy in the test phase
+- Freeze the full recipe (models, passes, weights, threshold 0.5, combiner) by Jan 7; nothing is tuned on test.
+- Before Jan 8, upload the frozen ensemble to the dev-test leaderboard once, to confirm dev ≈ dev-test again.
+- Test day 1: upload the best frozen system as a safety net. Later uploads only use changes already proven on dev; the last upload must be the best verified file, because the last one counts.
+- Inference on 30k test prompts: about 71 ms/prompt per LLM (about 35 min each), plus about 3 h of window scoring for long prompts, so plan a full day for the test run.
+
+### Codabench uploads (dev-test phase)
+| Date | File | Dev J (ours) | Dev-test J (Codabench) | Rank |
+|---|---|---|---|---|
+| Dec 7 | dev90.22__qwen-ep2-winstack_xlmr_mdeberta_2-1-1__devtest.zip | 90.22 | **90.94** | 31 |
+
+Dev tracks dev-test (+0.72 here; XLM-R alone matched exactly), so dev stays the selection set.
+Gap to 5th place (96.26): 5.32 points.
+
+## Weekly check-in
+Each step ends with: a dev score in `experiments/log.csv`, a decision on what to keep, and the next step.

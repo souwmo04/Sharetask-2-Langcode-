@@ -1,0 +1,16 @@
+# Organisers' data, scorer and starter notebook: not ours to redistribute
+data/
+scorer/
+notebooks/
+
+# Large or competition-sensitive outputs
+models/
+preds/
+submissions/
+
+# Python / OS
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
