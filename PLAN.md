@@ -306,6 +306,13 @@ Logistic regression over the three LLM logits, their spread, the share of Latin 
 - Files: `trdev__qwen35trdev-winstack_alone__devtest.zip`, `trdev__qwen35trdev-winstack_gemma3_qwen3-winstack_1-1-1__devtest.zip`. Dev-test: ensemble **93.18** (Dec 8). The dev 92.54 file (same ensemble, train-only Qwen3.5) scores 93.16, so training Qwen3.5 on train+dev adds only +0.02 on dev-test, well within noise. The +0.42 over 92.76 comes from window pooling for Qwen3.5 (+0.40 on dev-test).
 - **Decision:** don't retrain Gemma and Qwen3 on train+dev now; spend GPU time on accuracy ideas. Train+dev can still be used for the final test-phase models, as it does no harm.
 
+### Window pooling for Gemma-3-4B (Dec 8). No gain in the ensemble
+- Window scoring: 616 long prompts in dev (6215 views, 29 min), 650 in dev-test (6356 views, 30 min). Head+tail check: 0 label flips against the saved predictions.
+- Learned combiner, 5-fold OOF on dev: Gemma alone 90.62 -> **90.96** (halves 90.99/90.25 -> 91.19/90.74); long-prompt J 67.83 -> 73.34.
+  Weights differ from Qwen3.5: head+tail 0.62, last window 0.31 (Qwen3.5: 0.47 / 0.54).
+- In the 1:1:1 ensemble (all three with window pooling): **92.54**, identical to before (halves 92.86/92.22 vs 92.87/92.22). Only 12 decisions change, 6 right each way.
+- **Reading:** the other two members already correct most long-prompt errors, so Gemma's gain is absorbed. Not uploaded. Window pooling has reached its limit in this ensemble; the next gains must come from new members or new information.
+
 ### Codabench uploads (dev-test phase)
 | Date | File | Dev J (ours) | Dev-test J (Codabench) | Rank |
 |---|---|---|---|---|
