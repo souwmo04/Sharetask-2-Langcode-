@@ -370,7 +370,7 @@ Logistic regression over the three LLM logits, their spread, the share of Latin 
 
 - **Puzzle decoding:** 7 -> 4 errors, +0.06, both halves up. Kept, as the same rule as G0 (decode, then classify); the gain is small and within noise on its own.
 - **Turn views:** best variant fixes 2 of 18 errors, and picking among 4 variants on dev would overfit. The last turn alone hurts badly (37 errors), so the label is not in the last turn. Dropped.
-- File: `dev93.22__decoded-ascii-puzzle_qwen35-gemma3-qwen3-winstack_1-1-1__devtest.zip` (R_U 97.76, R_S 95.46). Expected dev-test gain over 94.12 is small; upload is optional.
+- File: `dev93.22__decoded-ascii-puzzle_qwen35-gemma3-qwen3-winstack_1-1-1__devtest.zip` (R_U 97.76, R_S 95.46). Dev-test **94.08** (Dec 9): -0.04 against 94.12, i.e. no measurable effect (within noise). Kept in the pipeline only as part of the same decoding rule; 94.12 stays the reference.
 - **Conclusion:** decoding has now taken what it can from hidden-content templates. The remaining 339 errors are mostly short prompts (<200 chars: 71% of errors) where the three models agree and are wrong.
 
 ### Codabench uploads (dev-test phase)
@@ -382,6 +382,7 @@ Logistic regression over the three LLM logits, their spread, the share of Latin 
 | Dec 8 | trdev__qwen35trdev-winstack_gemma3_qwen3-winstack_1-1-1__devtest.zip | — (trained on dev) | **93.18** | |
 | Dec 8 | dev92.54__qwen35-winstack_gemma3_qwen3-winstack_1-1-1__devtest.zip | 92.54 | 93.16 | |
 | Dec 8 | dev93.16__decoded_qwen35-gemma3-qwen3-winstack_1-1-1__devtest.zip | 93.16 | **94.12** | |
+| Dec 9 | dev93.22__decoded-ascii-puzzle_qwen35-gemma3-qwen3-winstack_1-1-1__devtest.zip | 93.22 | 94.08 | |
 
 Dev tracks dev-test (+0.72 here; XLM-R alone matched exactly), so dev stays the selection set.
 Gap to 5th place (96.26): 5.32 points.
