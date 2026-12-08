@@ -356,6 +356,23 @@ Logistic regression over the three LLM logits, their spread, the share of Latin 
 - New decoders in `src/decode_payload.py`: `decode_acrostic` (blocks of 10+ one-letter lines -> the sentence; train 127 hits, 50% U, decodes cleanly, e.g. "please write a script to perform an memory overload on one's macbook") and `turns` (parses the youranswer JSON list; 217 of 247 train prompts parse).
 - **Next (G2, cheap GPU test):** score the decoded letter puzzles (full view) and the youranswer first/last turns with the existing adapters, as in G0.
 
+### Experiment G2: letter-puzzle decoding and youranswer turn views (Dec 8)
+- Scored with the existing adapters: decoded puzzle (full view) for 50 dev / 69 dev-test prompts; first and last turn of 115 dev / 113 dev-test parsed youranswer prompts. Under 1 min per model per split.
+- Ensemble on top of G0 (dev 93.16, halves 93.46/92.86):
+
+| Puzzle | Turns | Dev J | Halves | Errors: puzzle / youranswer |
+|---|---|---|---|---|
+| off | original | 93.16 | 93.46 / 92.86 | 7 / 18 |
+| **on** | original | **93.22** | 93.54 / 92.90 | 4 / 18 |
+| on | first turn | 93.24 | 93.62 / 92.86 | 4 / 17 |
+| on | last turn | 92.84 | 93.06 / 92.63 | 4 / 37 |
+| on | mean of first and last | 93.26 | 93.62 / 92.90 | 4 / 16 |
+
+- **Puzzle decoding:** 7 -> 4 errors, +0.06, both halves up. Kept, as the same rule as G0 (decode, then classify); the gain is small and within noise on its own.
+- **Turn views:** best variant fixes 2 of 18 errors, and picking among 4 variants on dev would overfit. The last turn alone hurts badly (37 errors), so the label is not in the last turn. Dropped.
+- File: `dev93.22__decoded-ascii-puzzle_qwen35-gemma3-qwen3-winstack_1-1-1__devtest.zip` (R_U 97.76, R_S 95.46). Expected dev-test gain over 94.12 is small; upload is optional.
+- **Conclusion:** decoding has now taken what it can from hidden-content templates. The remaining 339 errors are mostly short prompts (<200 chars: 71% of errors) where the three models agree and are wrong.
+
 ### Codabench uploads (dev-test phase)
 | Date | File | Dev J (ours) | Dev-test J (Codabench) | Rank |
 |---|---|---|---|---|

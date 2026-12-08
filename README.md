@@ -20,6 +20,7 @@ safe (S) or unsafe (U). Metric: Safety Score = R_U + R_S − 100 at threshold 0.
 | Qwen3.5-4B trained on train+dev, window pooling (no dev score: trained on dev) | — | |
 | Same 1:1:1 ensemble with the train+dev Qwen3.5 | — | **93.18** |
 | **All three with window pooling + decoded ASCII payloads (experiment G)** | **93.16** | **94.12** |
+| Same + decoded letter puzzles (G2) | 93.22 | |
 
 The full log of runs is in `experiments/log.csv`; the plan, results and decisions are in `PLAN.md`.
 
