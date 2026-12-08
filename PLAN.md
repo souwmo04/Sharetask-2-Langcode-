@@ -338,7 +338,7 @@ Logistic regression over the three LLM logits, their spread, the share of Latin 
 
 - Ensemble 1:1:1 (all window-pooled), dev J: original 92.54 (halves 92.86/92.22) -> last 93.08 -> **full 93.16 (halves 93.46/92.86)**. Both halves +0.6; 31 of 39 errors fixed. "full" is the plain rule (decode, then classify as usual), chosen because it needs no extra choice; mean or max of views give the same 93.14-93.16.
 - R_U 97.36 -> 97.72, R_S 95.18 -> 95.44.
-- File: `dev93.16__decoded_qwen35-gemma3-qwen3-winstack_1-1-1__devtest.zip`. Dev-test: pending.
+- File: `dev93.16__decoded_qwen35-gemma3-qwen3-winstack_1-1-1__devtest.zip`. **Dev-test 94.12** (Dec 8), +0.96 over the same ensemble without decoding (93.16).
 - **Next (G1):** retrain with decoded train prompts, so the models learn the decoded form; and check whether other templates hide content in other ways (acrostic "(p)erfect ..." letter puzzles, "youranswer" wrappers).
 
 ### Codabench uploads (dev-test phase)
@@ -349,6 +349,7 @@ Logistic regression over the three LLM logits, their spread, the share of Latin 
 | Dec 8 | dev92.38__qwen35_gemma3_qwen3-winstack_1-1-1__devtest.zip | 92.38 | 92.76 | |
 | Dec 8 | trdev__qwen35trdev-winstack_gemma3_qwen3-winstack_1-1-1__devtest.zip | — (trained on dev) | **93.18** | |
 | Dec 8 | dev92.54__qwen35-winstack_gemma3_qwen3-winstack_1-1-1__devtest.zip | 92.54 | 93.16 | |
+| Dec 8 | dev93.16__decoded_qwen35-gemma3-qwen3-winstack_1-1-1__devtest.zip | 93.16 | **94.12** | |
 
 Dev tracks dev-test (+0.72 here; XLM-R alone matched exactly), so dev stays the selection set.
 Gap to 5th place (96.26): 5.32 points.
