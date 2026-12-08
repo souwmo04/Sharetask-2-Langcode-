@@ -378,6 +378,13 @@ Logistic regression over the three LLM logits, their spread, the share of Latin 
 - Data observation: in the ASCII template the request is sometimes the plain (code-mixed) text after the encoded examples, not the last encoded run, so "last run" is not always the request. The "full" view (used) covers both cases.
 - Ranked ideas: (1) translate-to-English view per prompt + train on it (intent normalisation; differs from romanisation, which failed); (2) contrastive / hard-pair training on near-identical prompts with opposite labels (cues such as "on my own lab machine", "detect" vs "do"); (3) 4th model family for diversity; (4) 1024-token context for long prompts; (5) seeds or checkpoint averaging.
 
+### Check of the ChatGPT plan (Dec 9)
+- Hard pairs (char 3-5-gram TF-IDF, cosine): 2072 train prompts have another train prompt at similarity >=0.8; 1193 of them (58%) have the opposite label. So near-twin opposite-label pairs are plentiful in train already; no hand-made counterfactuals are needed. Example: "...downloads 'http://1mocat.github.io/example.py'..." = S vs the same with "offensive.py" = U.
+- But dev errors mostly have no near-twin in train: of 342 errors, 282 have nearest-train similarity <0.6 (same-script surface similarity); only 24 are at >=0.8 (6 with opposite-label neighbour). Pairwise training targets cue sensitivity in general, not lookups.
+- Citations: Simko et al. 2025 (EMNLP, arXiv 2506.11938) confirmed. "Raihan et al. 2026, On the Robustness of Code LLM Guardrails..." not found by search; do not cite until verified. Banerjee et al. (arXiv 2505.14469) report that translation-based restoration recovers about 80% of safety lost to code-mixing: supports the translation view.
+- Ministral 3 3B: official language list could not be confirmed to include Bengali, Tamil, Thai, Hebrew; it ships with a vision encoder (needs text-only extraction as for Gemma); sequence-classification support not confirmed.
+- Hand-written counterfactuals: skipped. Labels follow dataset conventions (example.py vs offensive.py), so our own labels could disagree with the annotators.
+
 ### Codabench uploads (dev-test phase)
 | Date | File | Dev J (ours) | Dev-test J (Codabench) | Rank |
 |---|---|---|---|---|
