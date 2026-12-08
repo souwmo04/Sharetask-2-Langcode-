@@ -8,3 +8,4 @@ time,name,model,max_len,trunc,epochs,lr,bs,seed,train_on,best_epoch,train_min,de
 2026-12-08 02:58,qwen35_4b_qlora_r16,Qwen/Qwen3.5-4B,512,headtail,2,0.0001,32,42,train,2,292.9,91.48,96.32,95.16,0.4066,91.74,96.98,94.76,qlora r16 a32
 2026-12-08 07:32,sc_a1_gemma3_4b_augrom,models/gemma-3-4b-it-text,512,headtail,1,0.0001,32,42,train,1,185.8,90.16,96.4,93.76,0.4456,90.4,97.24,93.16,qlora r16 a32 +score_rom +aug_rom
 2026-12-08 14:12,final_qwen35_4b_trdev,Qwen/Qwen3.5-4B,512,headtail,2,0.0001,32,42,train+dev,2,220.1,,,,,,,,qlora r16 a32
+2026-12-09 03:10,e3_qwen35_4b_ep3,Qwen/Qwen3.5-4B,512,headtail,1,5e-05,32,42,train,1,138.3,91.7,96.28,95.42,0.3094,91.88,97.26,94.62,qlora r16 a32 +from qwen35_4b_qlora_r16

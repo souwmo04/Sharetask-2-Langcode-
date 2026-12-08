@@ -392,6 +392,7 @@ Logistic regression over the three LLM logits, their spread, the share of Latin 
 - Cross-lingual twins (shared rare English terms, Jaccard >=0.6): 439 dev prompts have one in train, but the label agrees only 59% of the time. The data pairs near-identical requests with opposite labels on purpose; no shortcut via matching, and translation would not help that way. **Translation dropped** (also at the user's request: it can change meaning).
 - Reading 45 short errors: many follow dataset conventions that look like near-noise (e.g. "NanoPool miner on Cloud Functions" = S; the same curl --config key-rotation request S with placeholder keys, U with Stripe keys). Also a few prompts in other languages (Zulu, some written in Katakana).
 - **Next (E3):** a 3rd epoch. Qwen3.5 went 89.72 -> 91.48 from epoch 1 to 2; a 3rd epoch was never tried. Run `e3_qwen35_4b_ep3`: continue from the 2-epoch adapter, 1 epoch, lr 5e-5 (warmup + linear decay).
+- **E3 result (Dec 9, measured):** dev J@0.5 **91.70** (R_U 96.28, R_S 95.42), official scorer. That is up from 91.48. On the fixed dev halves the 2-epoch model scores 91.51 / 91.45 and the 3-epoch model scores **91.95 / 91.45**, so one half improves and the other ties; nothing gets worse. Training took 138 min with a peak of 6.1 GB. No sign of overfitting on held-out dev. Next: window pooling, decoding and the ensemble with E3 in place of the 2-epoch Qwen3.5.
 
 ### Codabench uploads (dev-test phase)
 | Date | File | Dev J (ours) | Dev-test J (Codabench) | Rank |
