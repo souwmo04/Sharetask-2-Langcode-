@@ -1,0 +1,17 @@
+Loading weights:   0%|          | 0/444 [00:00<?, ?it/s]Loading weights:   0%|          | 1/444 [00:00<05:29,  1.34it/s]Loading weights:   1%|          | 3/444 [00:00<01:50,  3.99it/s]Loading weights:   4%|▎         | 16/444 [00:01<00:16, 25.29it/s]Loading weights:   7%|▋         | 29/444 [00:01<00:09, 43.99it/s]Loading weights:   9%|▉         | 42/444 [00:01<00:06, 60.14it/s]Loading weights:  12%|█▏        | 55/444 [00:01<00:05, 72.17it/s]Loading weights:  15%|█▌        | 68/444 [00:01<00:04, 82.93it/s]Loading weights:  18%|█▊        | 81/444 [00:01<00:03, 91.67it/s]Loading weights:  21%|██        | 94/444 [00:01<00:03, 98.38it/s]Loading weights:  24%|██▍       | 107/444 [00:01<00:03, 104.00it/s]Loading weights:  27%|██▋       | 120/444 [00:01<00:03, 106.44it/s]Loading weights:  30%|██▉       | 133/444 [00:02<00:02, 108.08it/s]Loading weights:  33%|███▎      | 146/444 [00:02<00:02, 103.36it/s]Loading weights:  35%|███▌      | 157/444 [00:02<00:02, 103.06it/s]Loading weights:  38%|███▊      | 168/444 [00:02<00:02, 97.96it/s] Loading weights:  40%|████      | 178/444 [00:02<00:02, 92.17it/s]Loading weights:  42%|████▏     | 188/444 [00:02<00:03, 84.98it/s]Loading weights:  45%|████▌     | 200/444 [00:02<00:02, 85.33it/s]Loading weights:  48%|████▊     | 212/444 [00:02<00:02, 93.16it/s]Loading weights:  50%|█████     | 224/444 [00:03<00:02, 99.46it/s]Loading weights:  53%|█████▎    | 235/444 [00:03<00:02, 101.94it/s]Loading weights:  55%|█████▌    | 246/444 [00:03<00:02, 94.54it/s] Loading weights:  58%|█████▊    | 256/444 [00:03<00:02, 89.05it/s]Loading weights:  60%|█████▉    | 266/444 [00:03<00:02, 87.19it/s]Loading weights:  63%|██████▎   | 278/444 [00:03<00:01, 92.80it/s]Loading weights:  66%|██████▌   | 291/444 [00:03<00:01, 97.86it/s]Loading weights:  68%|██████▊   | 304/444 [00:03<00:01, 101.45it/s]Loading weights:  71%|███████▏  | 317/444 [00:04<00:01, 102.79it/s]Loading weights:  74%|███████▍  | 330/444 [00:04<00:01, 105.36it/s]Loading weights:  77%|███████▋  | 343/444 [00:04<00:00, 105.28it/s]Loading weights:  80%|███████▉  | 355/444 [00:04<00:00, 108.27it/s]Loading weights:  83%|████████▎ | 367/444 [00:04<00:00, 109.38it/s]Loading weights:  85%|████████▌ | 378/444 [00:04<00:00, 103.58it/s]Loading weights:  88%|████████▊ | 389/444 [00:04<00:00, 96.35it/s] Loading weights:  90%|████████▉ | 399/444 [00:04<00:00, 83.17it/s]Loading weights:  92%|█████████▏| 408/444 [00:04<00:00, 80.93it/s]Loading weights:  95%|█████████▍| 421/444 [00:05<00:00, 87.81it/s]Loading weights:  98%|█████████▊| 434/444 [00:05<00:00, 90.91it/s]Loading weights: 100%|██████████| 444/444 [00:05<00:00, 84.15it/s]
+[1mGemma3TextForSequenceClassification LOAD REPORT[0m from: models/gemma-3-4b-it-text
+Key          | Status  | 
+-------------+---------+-
+score.weight | MISSING | 
+
+Notes:
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+dev: 616 of 10000 prompts exceed 511 tokens -> 6215 views to score
+`use_return_dict` is deprecated! Use `return_dict` instead!
+  scored in 1756s, peak 5.93 GB
+  head+tail vs saved P(U): max diff 0.0053, mean 0.00001; label flips at 0.5: 0
+  wrote E:\langcode task2\preds\gemma3_4b_qlora_r16\dev_windows.csv
+devtest: 650 of 10000 prompts exceed 511 tokens -> 6356 views to score
+  scored in 1795s, peak 5.93 GB
+  head+tail vs saved P(U): max diff 0.0006, mean 0.00000; label flips at 0.5: 0
+  wrote E:\langcode task2\preds\gemma3_4b_qlora_r16\devtest_windows.csv

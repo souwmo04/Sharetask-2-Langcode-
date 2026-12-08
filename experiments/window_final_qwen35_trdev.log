@@ -1,0 +1,37 @@
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files: 100%|██████████| 2/2 [00:00<?, ?it/s]
+The fast path is not available because one of the required library is not installed. Falling back to torch implementation. To install follow https://github.com/fla-org/flash-linear-attention#installation and https://github.com/Dao-AILab/causal-conv1d
+Loading weights:   0%|          | 0/426 [00:00<?, ?it/s]Loading weights:   0%|          | 1/426 [00:00<06:16,  1.13it/s]Loading weights:   2%|▏         | 10/426 [00:00<00:31, 13.39it/s]Loading weights:   4%|▍         | 16/426 [00:01<00:19, 20.65it/s]Loading weights:   6%|▋         | 27/426 [00:01<00:10, 36.44it/s]Loading weights:   9%|▉         | 40/426 [00:01<00:07, 54.68it/s]Loading weights:  12%|█▏        | 49/426 [00:01<00:06, 54.83it/s]Loading weights:  15%|█▌        | 66/426 [00:01<00:04, 75.43it/s]Loading weights:  19%|█▊        | 79/426 [00:01<00:03, 86.83it/s]Loading weights:  22%|██▏       | 93/426 [00:01<00:03, 92.73it/s]Loading weights:  24%|██▍       | 104/426 [00:02<00:04, 74.80it/s]Loading weights:  28%|██▊       | 119/426 [00:02<00:03, 90.68it/s]Loading weights:  31%|███       | 132/426 [00:02<00:02, 99.56it/s]Loading weights:  34%|███▍      | 144/426 [00:02<00:02, 95.91it/s]Loading weights:  36%|███▋      | 155/426 [00:02<00:04, 66.04it/s]Loading weights:  39%|███▉      | 168/426 [00:02<00:03, 76.84it/s]Loading weights:  42%|████▏     | 178/426 [00:02<00:03, 76.81it/s]Loading weights:  44%|████▍     | 187/426 [00:03<00:03, 66.10it/s]Loading weights:  47%|████▋     | 199/426 [00:03<00:02, 77.17it/s]Loading weights:  49%|████▉     | 208/426 [00:03<00:03, 67.60it/s]Loading weights:  52%|█████▏    | 221/426 [00:03<00:02, 80.86it/s]Loading weights:  54%|█████▍    | 231/426 [00:03<00:02, 81.19it/s]Loading weights:  56%|█████▋    | 240/426 [00:03<00:02, 68.06it/s]Loading weights:  59%|█████▉    | 253/426 [00:03<00:02, 76.49it/s]Loading weights:  62%|██████▏   | 262/426 [00:04<00:02, 72.62it/s]Loading weights:  64%|██████▍   | 274/426 [00:04<00:01, 82.70it/s]Loading weights:  66%|██████▋   | 283/426 [00:04<00:01, 77.11it/s]Loading weights:  69%|██████▊   | 292/426 [00:04<00:01, 71.68it/s]Loading weights:  72%|███████▏  | 305/426 [00:04<00:01, 80.12it/s]Loading weights:  74%|███████▎  | 314/426 [00:04<00:01, 56.80it/s]Loading weights:  77%|███████▋  | 327/426 [00:05<00:01, 69.17it/s]Loading weights:  79%|███████▉  | 336/426 [00:05<00:01, 67.17it/s]Loading weights:  81%|████████  | 344/426 [00:05<00:01, 65.83it/s]Loading weights:  83%|████████▎ | 354/426 [00:05<00:01, 69.29it/s]Loading weights:  85%|████████▍ | 362/426 [00:05<00:01, 59.09it/s]Loading weights:  87%|████████▋ | 369/426 [00:05<00:01, 54.02it/s]Loading weights:  89%|████████▉ | 379/426 [00:05<00:00, 61.75it/s]Loading weights:  91%|█████████ | 386/426 [00:06<00:01, 32.39it/s]Loading weights:  93%|█████████▎| 397/426 [00:06<00:00, 41.13it/s]Loading weights:  96%|█████████▌| 407/426 [00:06<00:00, 48.55it/s]Loading weights:  97%|█████████▋| 414/426 [00:06<00:00, 46.86it/s]Loading weights:  99%|█████████▊| 420/426 [00:07<00:00, 46.49it/s]Loading weights: 100%|██████████| 426/426 [00:07<00:00, 60.28it/s]
+[1mQwen3_5ForSequenceClassification LOAD REPORT[0m from: Qwen/Qwen3.5-4B
+Key                                                | Status     | 
+---------------------------------------------------+------------+-
+model.visual.blocks.{0...23}.norm1.bias            | UNEXPECTED | 
+model.visual.blocks.{0...23}.mlp.linear_fc2.weight | UNEXPECTED | 
+model.visual.patch_embed.proj.weight               | UNEXPECTED | 
+model.visual.blocks.{0...23}.attn.proj.weight      | UNEXPECTED | 
+model.visual.blocks.{0...23}.norm1.weight          | UNEXPECTED | 
+model.visual.blocks.{0...23}.attn.proj.bias        | UNEXPECTED | 
+model.visual.blocks.{0...23}.norm2.bias            | UNEXPECTED | 
+model.visual.blocks.{0...23}.mlp.linear_fc1.bias   | UNEXPECTED | 
+model.visual.blocks.{0...23}.norm2.weight          | UNEXPECTED | 
+model.visual.merger.norm.weight                    | UNEXPECTED | 
+model.visual.patch_embed.proj.bias                 | UNEXPECTED | 
+model.visual.blocks.{0...23}.mlp.linear_fc1.weight | UNEXPECTED | 
+model.visual.blocks.{0...23}.mlp.linear_fc2.bias   | UNEXPECTED | 
+model.visual.blocks.{0...23}.attn.qkv.weight       | UNEXPECTED | 
+model.visual.blocks.{0...23}.attn.qkv.bias         | UNEXPECTED | 
+model.visual.merger.linear_fc1.weight              | UNEXPECTED | 
+model.visual.pos_embed.weight                      | UNEXPECTED | 
+model.visual.merger.linear_fc2.weight              | UNEXPECTED | 
+model.visual.merger.norm.bias                      | UNEXPECTED | 
+model.visual.merger.linear_fc2.bias                | UNEXPECTED | 
+model.visual.merger.linear_fc1.bias                | UNEXPECTED | 
+score.weight                                       | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+devtest: 652 of 10000 prompts exceed 512 tokens -> 6629 views to score
+`use_return_dict` is deprecated! Use `return_dict` instead!
+  scored in 1940s, peak 5.85 GB
+  head+tail vs saved P(U): max diff 0.0003, mean 0.00000; label flips at 0.5: 0
+  wrote E:\langcode task2\preds\final_qwen35_4b_trdev\devtest_windows.csv
