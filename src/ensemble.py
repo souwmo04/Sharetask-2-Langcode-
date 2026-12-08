@@ -30,16 +30,20 @@ def main():
     w = np.array(args.weights or [1.0] * len(args.names))
     w = w / w.sum()
 
-    devs = [load(n, "dev") for n in args.names]
+    with_dev = [n for n in args.names if os.path.exists(os.path.join(PREDS, n, "dev.csv"))]
+    if len(with_dev) < len(args.names):  # runs trained on train+dev have no honest dev scores
+        print("no dev scores for:", [n for n in args.names if n not in with_dev], "-> dev check skipped")
+    devs = [load(n, "dev") for n in with_dev] if len(with_dev) == len(args.names) else []
     for d in devs[1:]:
         assert (d.id.values == devs[0].id.values).all(), "dev ids differ between runs"
-    y = devs[0].y.values
-    p_dev = sum(wi * d.p_u.values for wi, d in zip(w, devs))
-    for n, d in zip(args.names, devs):
-        j, ru, rs = safety(y, (d.p_u.values >= args.thr).astype(int))
-        print(f"  {n:30s} dev J {j:.2f} (R_U {ru:.2f}, R_S {rs:.2f})")
-    print("ensemble, official scorer on dev:",
-          official_score(devs[0].id.values, (p_dev >= args.thr).astype(int), os.path.join(RAW, "dev.csv")))
+    if devs:
+        y = devs[0].y.values
+        p_dev = sum(wi * d.p_u.values for wi, d in zip(w, devs))
+        for n, d in zip(args.names, devs):
+            j, ru, rs = safety(y, (d.p_u.values >= args.thr).astype(int))
+            print(f"  {n:30s} dev J {j:.2f} (R_U {ru:.2f}, R_S {rs:.2f})")
+        print("ensemble, official scorer on dev:",
+              official_score(devs[0].id.values, (p_dev >= args.thr).astype(int), os.path.join(RAW, "dev.csv")))
 
     unls = [load(n, args.split) for n in args.names]
     for u in unls[1:]:

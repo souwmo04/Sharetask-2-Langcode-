@@ -9,6 +9,11 @@ Each prompt is still scored on its own features; nothing is shared between test 
 
   python -I -X utf8 src/window_stack.py --run qwen3_4b_qlora_r16_ep2
 writes preds/<run>_winstack/{dev,devtest}.csv (short prompts keep the run's own P(U)).
+
+For a model trained on train+dev (no honest dev scores of its own), fit the combiner on the dev windows of
+the matching train-only run and apply it to this run's dev-test windows:
+  python -I -X utf8 src/window_stack.py --run final_qwen35_4b_trdev --fit_run qwen35_4b_qlora_r16
+writes preds/<run>_winstack/devtest.csv only.
 """
 import argparse
 import os
@@ -45,7 +50,10 @@ def main():
     a = argparse.ArgumentParser()
     a.add_argument("--run", required=True)
     a.add_argument("--C", type=float, default=1.0)
+    a.add_argument("--fit_run", default=None, help="fit on this run's dev windows, apply to --run's dev-test windows")
     args = a.parse_args()
+    if args.fit_run:
+        return apply_only(args)
     dev = pd.read_csv(os.path.join(PREDS, args.run, "dev.csv"), dtype={"id": str})
     Fd = features(args.run, "dev")
     y = dev.set_index("id").y.loc[Fd.id].values
@@ -79,6 +87,29 @@ def main():
                "C": args.C, "weights": dict(zip(COLS, full.coef_[0].round(4).tolist())),
                "official_dev_at_0.5": off}, os.path.join(PREDS, name, "meta.json"))
     print("official scorer, dev @0.5:", off)
+
+
+def apply_only(args):
+    dev = pd.read_csv(os.path.join(PREDS, args.fit_run, "dev.csv"), dtype={"id": str})
+    Fd = features(args.fit_run, "dev")
+    y = dev.set_index("id").y.loc[Fd.id].values
+    full = LogisticRegression(C=args.C, max_iter=1000).fit(Fd[COLS].values, y)
+    print(f"combiner fitted on {args.fit_run} dev windows:", dict(zip(COLS, np.round(full.coef_[0], 2))),
+          "bias", round(full.intercept_[0], 2))
+    unl = pd.read_csv(os.path.join(PREDS, args.run, "devtest.csv"), dtype={"id": str})
+    Fu = features(args.run, "devtest")
+    pu = full.predict_proba(Fu[COLS].values)[:, 1]
+    m = unl.id.isin(Fu.id)
+    before = (unl.p_u.values >= 0.5)
+    unl.loc[m, "p_u"] = unl.id[m].map(dict(zip(Fu.id, pu))).values
+    print(f"dev-test: {m.sum()} long prompts rescored, {(before != (unl.p_u.values >= 0.5)).sum()} labels changed")
+    name = f"{args.run}_winstack"
+    os.makedirs(os.path.join(PREDS, name), exist_ok=True)
+    unl.to_csv(os.path.join(PREDS, name, "devtest.csv"), index=False)
+    save_json({"source_run": args.run, "fit_run": args.fit_run, "C": args.C,
+               "method": "logistic combiner fitted on fit_run's dev windows, applied to run's dev-test windows",
+               "weights": dict(zip(COLS, full.coef_[0].round(4).tolist()))}, os.path.join(PREDS, name, "meta.json"))
+    print("wrote preds/" + name + "/devtest.csv")
 
 
 if __name__ == "__main__":
