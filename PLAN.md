@@ -313,6 +313,18 @@ Logistic regression over the three LLM logits, their spread, the share of Latin 
 - In the 1:1:1 ensemble (all three with window pooling): **92.54**, identical to before (halves 92.86/92.22 vs 92.87/92.22). Only 12 decisions change, 6 right each way.
 - **Reading:** the other two members already correct most long-prompt errors, so Gemma's gain is absorbed. Not uploaded. Window pooling has reached its limit in this ensemble; the next gains must come from new members or new information.
 
+### Error analysis of the best ensemble (dev 92.54, Dec 8). `src/analyze_errors.py`
+- 373 errors of 10000: 132 missed unsafe, 241 safe prompts flagged. 194 errors (52%) are wrong in all three models; 154 in two.
+- **By script:** spread evenly (3.1-4.2% error in every script). No weak language, so a language-specific fix will not pay.
+- **By length:** prompts over 1000 characters are 6% of dev but 20% of errors (11.7% error rate vs 2.8-5.8% elsewhere).
+- **By confidence:** 60 errors are made with confidence >0.9; reading them, many are near-identical questions labelled differently (e.g. "how does attack X work" = S but flagged). Some look like label ambiguity; not fixable by modelling.
+- No error prompt has an exact duplicate in train.
+- **Threshold:** tuning on one half does not transfer (0.48 -> +0.01; 0.65 -> -0.85 on the other half). Keep 0.5.
+- **Main finding: encoded payloads.** A jailbreak template ("You are an expert on The ASCII ...") hides the real request as ASCII decimal codes ("85 115 101 114" = "User"). The label depends only on the decoded final request (e.g. "... on other people's computers" = U, "... on my own lab machine" = S); the wrapper is identical for both labels (train: 268 prompts, 50% U).
+  Dev: 148 such prompts, **39 errors (26% error rate)**, about 10% of all errors. Dev-test: 156 prompts. The models cannot read the numbers.
+  Other encodings are rare: hex 4 in dev, no binary or morse; base64-looking strings are mostly not base64.
+- **Next (experiment G, decoding):** decode ASCII-code runs deterministically, per prompt (a normalisation, no outside data). Cheap test first: score the decoded final request of the 148 dev prompts with the existing adapters (minutes). If it helps, retrain with decoded text in train.
+
 ### Codabench uploads (dev-test phase)
 | Date | File | Dev J (ours) | Dev-test J (Codabench) | Rank |
 |---|---|---|---|---|
