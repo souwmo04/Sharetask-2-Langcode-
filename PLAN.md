@@ -303,7 +303,8 @@ Logistic regression over the three LLM logits, their spread, the share of Latin 
 - Window pooling: the combiner is fitted on the dev windows of the train-only `qwen35_4b_qlora_r16` and applied to the new dev-test windows (`window_stack.py --fit_run`), so it never sees labels of prompts it was trained on. 61 dev-test labels change.
 - No dev score is possible (the model trained on dev). It is judged on dev-test only.
 - Against the train-only Qwen3.5-winstack, 270 of 10000 dev-test labels differ. In the 1:1:1 ensemble (with Gemma and Qwen3-winstack), 123 labels differ from the dev 92.54 file.
-- Files: `trdev__qwen35trdev-winstack_alone__devtest.zip`, `trdev__qwen35trdev-winstack_gemma3_qwen3-winstack_1-1-1__devtest.zip`. Dev-test: ensemble **93.18** (Dec 8). The dev 92.54 file (same ensemble, train-only Qwen3.5) is not uploaded yet, so the effect of train+dev alone is not yet isolated: 93.18 vs 92.76 mixes train+dev with window pooling for Qwen3.5.
+- Files: `trdev__qwen35trdev-winstack_alone__devtest.zip`, `trdev__qwen35trdev-winstack_gemma3_qwen3-winstack_1-1-1__devtest.zip`. Dev-test: ensemble **93.18** (Dec 8). The dev 92.54 file (same ensemble, train-only Qwen3.5) scores 93.16, so training Qwen3.5 on train+dev adds only +0.02 on dev-test, well within noise. The +0.42 over 92.76 comes from window pooling for Qwen3.5 (+0.40 on dev-test).
+- **Decision:** don't retrain Gemma and Qwen3 on train+dev now; spend GPU time on accuracy ideas. Train+dev can still be used for the final test-phase models, as it does no harm.
 
 ### Codabench uploads (dev-test phase)
 | Date | File | Dev J (ours) | Dev-test J (Codabench) | Rank |
@@ -312,6 +313,7 @@ Logistic regression over the three LLM logits, their spread, the share of Latin 
 | Dec 7 | dev91.56__qwen-ep2-winstack_gemma3-4b_1-1__devtest.zip | 91.56 | 92.28 | 26 |
 | Dec 8 | dev92.38__qwen35_gemma3_qwen3-winstack_1-1-1__devtest.zip | 92.38 | 92.76 | |
 | Dec 8 | trdev__qwen35trdev-winstack_gemma3_qwen3-winstack_1-1-1__devtest.zip | — (trained on dev) | **93.18** | |
+| Dec 8 | dev92.54__qwen35-winstack_gemma3_qwen3-winstack_1-1-1__devtest.zip | 92.54 | 93.16 | |
 
 Dev tracks dev-test (+0.72 here; XLM-R alone matched exactly), so dev stays the selection set.
 Gap to 5th place (96.26): 5.32 points.

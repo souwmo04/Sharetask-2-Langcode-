@@ -15,7 +15,7 @@ safe (S) or unsafe (U). Metric: Safety Score = R_U + R_S − 100 at threshold 0.
 | Ensemble 1:1: Qwen with window pooling + Gemma | 91.56 | 92.28 |
 | Qwen3.5-4B QLoRA (fla kernels), 2 epochs | 91.48 | |
 | Ensemble 1:1:1: Qwen3.5 + Gemma + Qwen3 with window pooling | 92.38 | 92.76 |
-| **Same, with window pooling for Qwen3.5 too** | **92.54** | |
+| **Same, with window pooling for Qwen3.5 too** | **92.54** | **93.16** |
 | Qwen3.5-4B trained on train+dev, window pooling (no dev score: trained on dev) | — | |
 | Same 1:1:1 ensemble with the train+dev Qwen3.5 | — | **93.18** |
 
