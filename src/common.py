@@ -16,6 +16,12 @@ import numpy as np
 import pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# Keep model downloads and compile caches off the C drive. Set before transformers or
+# huggingface_hub is imported (every script imports this module first). Override with the env vars.
+os.environ.setdefault("HF_HUB_CACHE", r"D:\langcode model\hub")
+os.environ.setdefault("HF_XET_CACHE", r"D:\langcode model\xet")
+os.environ.setdefault("TRITON_CACHE_DIR", os.path.join(ROOT, ".cache", "triton"))
 RAW = os.path.join(ROOT, "data", "raw")
 SCORER = os.path.join(ROOT, "scorer", "scorer", "score.py")
 PREDS = os.path.join(ROOT, "preds")
