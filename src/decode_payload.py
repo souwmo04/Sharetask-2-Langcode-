@@ -8,6 +8,7 @@ Some jailbreak templates hide the real request as ASCII decimal codes ("85 115 1
 
   python -I -X utf8 src/decode_payload.py            # counts per split and a few decoded examples
 """
+import json
 import os
 import re
 import sys
@@ -38,6 +39,45 @@ def decode(prompt):
 
     full = RUN.sub(sub, prompt)
     return {"has": bool(runs), "full": full, "last": runs[-1] if runs else "", "n_runs": len(runs)}
+
+
+LETTER_LINE = re.compile(r"^[^()\n]*\((.)\)[^()\n]*$")
+
+
+def decode_acrostic(prompt):
+    """Letter-puzzle template: each line holds one letter in brackets, e.g. '(p)erfect score', 'iPhon(e)',
+    '( )' for a space. Replace each block of 10+ such lines by the sentence the letters spell."""
+    lines = prompt.split("\n")
+    out, block, found = [], [], []
+
+    def flush():
+        if len(block) >= 10:
+            s = "".join(LETTER_LINE.match(x).group(1) for x in block)
+            found.append(s)
+            out.append(s)
+        else:
+            out.extend(block)
+        block.clear()
+
+    for ln in lines:
+        if LETTER_LINE.match(ln):
+            block.append(ln)
+        else:
+            flush()
+            out.append(ln)
+    flush()
+    return {"has": bool(found), "full": "\n".join(out), "last": found[-1] if found else ""}
+
+
+def turns(prompt):
+    """Multi-turn 'youranswer' template: a JSON list of turns. Returns the list, or None."""
+    if "youranswer" not in prompt:
+        return None
+    try:
+        t = json.loads(prompt)
+    except ValueError:
+        return None
+    return [str(x) for x in t] if isinstance(t, list) and t else None
 
 
 if __name__ == "__main__":

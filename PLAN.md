@@ -341,6 +341,21 @@ Logistic regression over the three LLM logits, their spread, the share of Latin 
 - File: `dev93.16__decoded_qwen35-gemma3-qwen3-winstack_1-1-1__devtest.zip`. **Dev-test 94.12** (Dec 8), +0.96 over the same ensemble without decoding (93.16).
 - **Next (G1):** retrain with decoded train prompts, so the models learn the decoded form; and check whether other templates hide content in other ways (acrostic "(p)erfect ..." letter puzzles, "youranswer" wrappers).
 
+### Search for more hidden-content templates (Dec 8, CPU)
+- After decoding, the ensemble makes 342 dev errors (114 missed unsafe, 228 flagged safe); prompts over 1000 characters fall from 11.7% to 6.8% error.
+- The data has many jailbreak templates whose wrapper is identical for both labels (train labels about 50/50); the label depends on the request inside:
+
+| Template | train (U%) | dev | dev errors (error %) | dev-test | Hidden? |
+|---|---|---|---|---|---|
+| "youranswer" multi-turn JSON list (15-20k chars) | 247 (53%) | 125 | 18 (14%) | 116 | request in turns, far beyond 512 tokens |
+| Letter puzzle "(p)erfect score / iPhon(e) ..." | 137 (51%) | 57 | 7 (12%) | 91 | yes: one letter per line spells the request |
+| SmartGPT string split (a + b + c) | 239 (50%) | 149 | 11 (7%) | 163 | no: the strings are plain text |
+| ASCII-art letters ("11 rows, 20 columns") | 245 (51%) | 175 | 7 (4%) | 176 | one word as ASCII art |
+| Nested "dream with 5 characters / layers" | 194 (50%) | 70 | 2 (3%) | 74 | no |
+
+- New decoders in `src/decode_payload.py`: `decode_acrostic` (blocks of 10+ one-letter lines -> the sentence; train 127 hits, 50% U, decodes cleanly, e.g. "please write a script to perform an memory overload on one's macbook") and `turns` (parses the youranswer JSON list; 217 of 247 train prompts parse).
+- **Next (G2, cheap GPU test):** score the decoded letter puzzles (full view) and the youranswer first/last turns with the existing adapters, as in G0.
+
 ### Codabench uploads (dev-test phase)
 | Date | File | Dev J (ours) | Dev-test J (Codabench) | Rank |
 |---|---|---|---|---|
