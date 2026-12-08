@@ -297,6 +297,14 @@ Logistic regression over the three LLM logits, their spread, the share of Latin 
 - Gate minus fixed: +0.14, paired bootstrap 95% CI [−0.22, +0.49]. 83 decisions change: the gate is right on 45, the fixed average on 38.
 - **Decision:** not significant, so keep the fixed average. Revisit if more members are added.
 
+### Qwen3.5-4B trained on train+dev, F (Dec 8)
+- Run `final_qwen35_4b_trdev`: same settings as `qwen35_4b_qlora_r16` (QLoRA r16, 2 epochs, lr 1e-4, 512 tokens head+tail), trained on train + dev, deduplicated (7485 steps per epoch).
+  Training 220 min, 6.1 GB peak; final epoch loss 0.0684. Dev-test window scoring 32 min (652 long prompts, 6629 views).
+- Window pooling: the combiner is fitted on the dev windows of the train-only `qwen35_4b_qlora_r16` and applied to the new dev-test windows (`window_stack.py --fit_run`), so it never sees labels of prompts it was trained on. 61 dev-test labels change.
+- No dev score is possible (the model trained on dev). It is judged on dev-test only.
+- Against the train-only Qwen3.5-winstack, 270 of 10000 dev-test labels differ. In the 1:1:1 ensemble (with Gemma and Qwen3-winstack), 123 labels differ from the dev 92.54 file.
+- Files: `trdev__qwen35trdev-winstack_alone__devtest.zip`, `trdev__qwen35trdev-winstack_gemma3_qwen3-winstack_1-1-1__devtest.zip`. Dev-test scores: pending upload.
+
 ### Codabench uploads (dev-test phase)
 | Date | File | Dev J (ours) | Dev-test J (Codabench) | Rank |
 |---|---|---|---|---|
