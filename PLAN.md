@@ -373,6 +373,11 @@ Logistic regression over the three LLM logits, their spread, the share of Latin 
 - File: `dev93.22__decoded-ascii-puzzle_qwen35-gemma3-qwen3-winstack_1-1-1__devtest.zip` (R_U 97.76, R_S 95.46). Dev-test **94.08** (Dec 9): -0.04 against 94.12, i.e. no measurable effect (within noise). Kept in the pipeline only as part of the same decoding rule; 94.12 stays the reference.
 - **Conclusion:** decoding has now taken what it can from hidden-content templates. The remaining 339 errors are mostly short prompts (<200 chars: 71% of errors) where the three models agree and are wrong.
 
+### Literature scan and next ideas (Dec 9)
+- Related work to cite/check: MLJailDe (arXiv 2606.11202, language-insensitive intent representations for multilingual jailbreak detection); cross-lingual jailbreak detection with semantic codebooks (arXiv 2604.25716); MalwareBench (320 base requirements x 11 jailbreak methods) and RMCBench (malicious-code templates; our templates look similar); HarmAug (ICLR 2025, distilled guards); GuardReasoner (arXiv 2501.18492, reasoning guards); evasion of guardrails (arXiv 2504.11168).
+- Data observation: in the ASCII template the request is sometimes the plain (code-mixed) text after the encoded examples, not the last encoded run, so "last run" is not always the request. The "full" view (used) covers both cases.
+- Ranked ideas: (1) translate-to-English view per prompt + train on it (intent normalisation; differs from romanisation, which failed); (2) contrastive / hard-pair training on near-identical prompts with opposite labels (cues such as "on my own lab machine", "detect" vs "do"); (3) 4th model family for diversity; (4) 1024-token context for long prompts; (5) seeds or checkpoint averaging.
+
 ### Codabench uploads (dev-test phase)
 | Date | File | Dev J (ours) | Dev-test J (Codabench) | Rank |
 |---|---|---|---|---|
