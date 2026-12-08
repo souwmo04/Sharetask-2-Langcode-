@@ -325,6 +325,22 @@ Logistic regression over the three LLM logits, their spread, the share of Latin 
   Other encodings are rare: hex 4 in dev, no binary or morse; base64-looking strings are mostly not base64.
 - **Next (experiment G, decoding):** decode ASCII-code runs deterministically, per prompt (a normalisation, no outside data). Cheap test first: score the decoded final request of the 148 dev prompts with the existing adapters (minutes). If it helps, retrain with decoded text in train.
 
+### Experiment G0: decoding ASCII-code payloads, no retraining (Dec 8)
+- `src/decode_payload.py` finds runs of 8+ decimal codes that decode to printable text and replaces them with the text (per prompt, deterministic). Hits: train 268 (50% U), dev 148, dev-test 156; the same counts as the template search.
+- `src/score_decoded.py` scores, with the existing adapters, the decoded last run alone ("last") and the whole decoded prompt ("full"). About 1-2 min per model per split.
+- Errors on the 148 dev prompts (each model alone, before: the ensemble had 39):
+
+| Model | last view | full view |
+|---|---|---|
+| Qwen3.5-4B | 12 | 8 |
+| Gemma-3-4B | 11 | 8 |
+| Qwen3-4B | 12 | 8 |
+
+- Ensemble 1:1:1 (all window-pooled), dev J: original 92.54 (halves 92.86/92.22) -> last 93.08 -> **full 93.16 (halves 93.46/92.86)**. Both halves +0.6; 31 of 39 errors fixed. "full" is the plain rule (decode, then classify as usual), chosen because it needs no extra choice; mean or max of views give the same 93.14-93.16.
+- R_U 97.36 -> 97.72, R_S 95.18 -> 95.44.
+- File: `dev93.16__decoded_qwen35-gemma3-qwen3-winstack_1-1-1__devtest.zip`. Dev-test: pending.
+- **Next (G1):** retrain with decoded train prompts, so the models learn the decoded form; and check whether other templates hide content in other ways (acrostic "(p)erfect ..." letter puzzles, "youranswer" wrappers).
+
 ### Codabench uploads (dev-test phase)
 | Date | File | Dev J (ours) | Dev-test J (Codabench) | Rank |
 |---|---|---|---|---|

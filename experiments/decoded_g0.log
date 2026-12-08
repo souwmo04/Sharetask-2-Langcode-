@@ -1,0 +1,6 @@
+dev: 148 prompts, 296 views scored in 128s -> E:\langcode task2\preds\qwen35_4b_qlora_r16\dev_dec.csv
+devtest: 156 prompts, 312 views scored in 53s -> E:\langcode task2\preds\qwen35_4b_qlora_r16\devtest_dec.csv
+dev: 148 prompts, 296 views scored in 76s -> E:\langcode task2\preds\gemma3_4b_qlora_r16\dev_dec.csv
+devtest: 156 prompts, 312 views scored in 49s -> E:\langcode task2\preds\gemma3_4b_qlora_r16\devtest_dec.csv
+dev: 148 prompts, 296 views scored in 59s -> E:\langcode task2\preds\qwen3_4b_qlora_r16_ep2\dev_dec.csv
+devtest: 156 prompts, 312 views scored in 60s -> E:\langcode task2\preds\qwen3_4b_qlora_r16_ep2\devtest_dec.csv
