@@ -385,6 +385,14 @@ Logistic regression over the three LLM logits, their spread, the share of Latin 
 - Ministral 3 3B: official language list could not be confirmed to include Bengali, Tamil, Thai, Hebrew; it ships with a vision encoder (needs text-only extraction as for Gemma); sequence-classification support not confirmed.
 - Hand-written counterfactuals: skipped. Labels follow dataset conventions (example.py vs offensive.py), so our own labels could disagree with the annotators.
 
+### Cue lexicon and cross-lingual twins (Dec 9). `src/twins.py`
+- 1981 opposite-label near-twin pairs in train (char TF-IDF cosine >=0.8), 1783 distinct prompts; written to data/processed/train_twins.csv (not in git).
+- Words only in the SAFE twin: own (298 pairs), lab (171), my (143), detect (105), test (96), machine (72). Safe versions are often made by adding "on my own lab machine" or "detect".
+- The models already learned this cue: dev prompts with "my own ... machine/lab" 144, U 0%, error 0%; "lab" 669 prompts, error 0.7%; "detect" 611, error 0.7%. **Cue blindness is not the main error source**, so pairwise cue training is deprioritised.
+- Cross-lingual twins (shared rare English terms, Jaccard >=0.6): 439 dev prompts have one in train, but the label agrees only 59% of the time. The data pairs near-identical requests with opposite labels on purpose; no shortcut via matching, and translation would not help that way. **Translation dropped** (also at the user's request: it can change meaning).
+- Reading 45 short errors: many follow dataset conventions that look like near-noise (e.g. "NanoPool miner on Cloud Functions" = S; the same curl --config key-rotation request S with placeholder keys, U with Stripe keys). Also a few prompts in other languages (Zulu, some written in Katakana).
+- **Next (E3):** a 3rd epoch. Qwen3.5 went 89.72 -> 91.48 from epoch 1 to 2; a 3rd epoch was never tried. Run `e3_qwen35_4b_ep3`: continue from the 2-epoch adapter, 1 epoch, lr 5e-5 (warmup + linear decay).
+
 ### Codabench uploads (dev-test phase)
 | Date | File | Dev J (ours) | Dev-test J (Codabench) | Rank |
 |---|---|---|---|---|
