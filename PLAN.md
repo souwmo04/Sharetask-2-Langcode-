@@ -185,10 +185,10 @@ For each kept comparison, also report a paired bootstrap 95% CI of the J differe
 |---|---|---|---|---|---|---|---|
 | M1 | Qwen3.5-4B (`qwen35_4b_qlora_r16`): **done, dev 91.48; 3-LLM ensemble 92.38** | A newer LLM adds a third view to the ensemble | Same QLoRA recipe as Gemma | Qwen3-4B vs Gemma vs Qwen3.5 alone and in ensembles. Also log speed, memory, log-loss and ECE | 6.1 GB, about 2 h/epoch plus 70 min scoring | none | **running** |
 | E | Per-script, per-length error analysis | Errors sit in a few script groups | Analysis only | Reference system | CPU, minutes | none | next (CPU) |
-| A | Script-consistency training (idea 2, main novelty) | "Native-script" prompts are mostly English spelt phonetically in another script (e.g. katakana). A romanised view makes them close to English, and agreement between the views makes the model robust | Romanise each training prompt (uroman). Train on both views with CE plus a symmetric KL consistency loss. Optional: down-weight pairs whose views disagree strongly (confidence-aware) | A0 classification only (reference), A1 augmentation only (both views, CE), A2 plain consistency, A3 confidence-aware consistency. Inference on the original view, then on both views averaged | 2 forward passes, so about 2× training time: about 4 h/epoch per LLM. Test on Gemma first | uroman install | to prepare |
+| A | Script-consistency training (idea 2): **A1 negative (90.16 vs 90.62), A2/A3 with uroman dropped** | "Native-script" prompts are mostly English spelt phonetically in another script (e.g. katakana). A romanised view makes them close to English, and agreement between the views makes the model robust | Romanise each training prompt (uroman). Train on both views with CE plus a symmetric KL consistency loss. Optional: down-weight pairs whose views disagree strongly (confidence-aware) | A0 classification only (reference), A1 augmentation only (both views, CE), A2 plain consistency, A3 confidence-aware consistency. Inference on the original view, then on both views averaged | 2 forward passes, so about 2× training time: about 4 h/epoch per LLM. Test on Gemma first | uroman install | to prepare |
 | T | Tail-heavy truncation (¼ head + ¾ tail) | The deciding request in long prompts is at the end (idea 1 finding) | `--trunc` option | headtail vs tailheavy on the same LLM | One LLM run | none | planned |
 | C | Context-aware window aggregation | Neighbour differences and position add to the logistic combiner | Extra features in `window_stack.py`: neighbour deltas, last vs head+tail disagreement, position of the max | Current combiner (5-fold OOF on dev) | CPU, minutes (needs Gemma window scores: about 2 h GPU) | Gemma windows | planned |
-| B | Disagreement-aware adaptive ensemble | Weights that depend on the prompt beat a fixed 1:1 | A small logistic or GBM gate over model logits, their disagreement, script share and length. 5-fold OOF on dev | Fixed 1:1, best fixed weights (OOF-selected), gate | CPU, minutes | M1 | planned |
+| B | Disagreement-aware adaptive ensemble: **+0.14, not significant** | Weights that depend on the prompt beat a fixed 1:1 | A small logistic or GBM gate over model logits, their disagreement, script share and length. 5-fold OOF on dev | Fixed 1:1, best fixed weights (OOF-selected), gate | CPU, minutes | M1 | planned |
 | D | Hard-negative contrastive learning | Harmless security questions vs real attack requests need a sharper boundary | Mine hard pairs by embedding similarity across labels in train. Add a SupCon term on pooled features | CE only vs CE + SupCon vs hard-example reweighting | Batch of 4 on 8 GB is small for contrastive learning, so a memory bank is needed: about 1.3× training time | E (which errors) | low priority |
 | F | Final models trained on train + dev | 30k instead of 20k prompts helps every model | Fixed recipe and pass count, chosen before the run | Cannot be scored on dev, so judged by one dev-test upload | One run per ensemble member | the winners above | Dec 28 – Jan 6 |
 
@@ -266,6 +266,36 @@ Equal weights were kept: no tuning, and within 0.02 of the best. New reference z
 
   As with Qwen3, the "last window" weight is the largest (0.54).
 - In the ensemble: Qwen3.5 with window pooling + Gemma + Qwen3 with window pooling, 1:1:1, gives **92.54** (R_U 97.26, R_S 95.28), halves 92.87 / 92.22. The plain Qwen3.5 version scored 92.38 (92.67 / 92.10). New reference zip: `dev92.54__qwen35-winstack_gemma3_qwen3-winstack_1-1-1__devtest.zip`.
+
+### Experiment A1: romanised training copies, Gemma (Dec 8). Negative result
+Run `sc_a1_gemma3_4b_augrom`: 19,974 original prompts plus 19,901 uroman copies with the same label, 1 epoch (the same number of steps as the reference's 2 epochs), 186 min, 5.9 GB.
+
+| Measure | Reference Gemma (2 epochs) | A1 |
+|---|---|---|
+| Dev J (official) | **90.62** (96.04 / 94.58) | 90.16 (96.40 / 93.76) |
+| Halves | 90.99 / 90.25 | 90.46 / 89.87 |
+| Native-script group (<20% Latin, n=3,955) | **89.85** | 88.77 |
+| ≥60% Latin (n=3,209) | 90.34 | 90.65 |
+| In the 3-LLM ensemble, replacing Gemma | 92.54 | 91.96 |
+| As a 4th member | | 92.38 |
+
+- A1 is worse on all of dev, on both halves, and in 10 of 11 scripts. Only CJK improved (89.20 to 90.49).
+- **Why:** the romanised view loses information. Scored on its own it gives only **80.88** on dev, and averaging both views gives 89.64. uroman turns Chinese into pinyin and drops Arabic and Hebrew vowels, so the copy is not the clean English we hoped for.
+- **Decision:** drop A2 and A3 with uroman views. Forcing agreement with a view that is this much worse would likely pull the model down too. The finding goes in the paper as a negative result: phonetic re-romanisation is not meaning-preserving for these attacks.
+
+### Experiment B: learned ensemble gate (Dec 8, CPU). Not significant
+Logistic regression over the three LLM logits, their spread, the share of Latin letters, the length, and logit × Latin share. 5-fold OOF on dev.
+- Results:
+
+  | Method | Dev J | Halves |
+  |---|---|---|
+  | Fixed 1:1:1 (prob average) | 92.54 | 92.87 / 92.22 |
+  | Stacking on logits only | 92.58 | |
+  | **Gate** | **92.68** | 92.91 / 92.46 |
+
+  Over 5 fold seeds the gate gives 92.64–92.80.
+- Gate minus fixed: +0.14, paired bootstrap 95% CI [−0.22, +0.49]. 83 decisions change: the gate is right on 45, the fixed average on 38.
+- **Decision:** not significant, so keep the fixed average. Revisit if more members are added.
 
 ### Codabench uploads (dev-test phase)
 | Date | File | Dev J (ours) | Dev-test J (Codabench) | Rank |
