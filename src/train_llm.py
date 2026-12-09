@@ -57,6 +57,32 @@ class LengthGroupedBatches:
         return math.ceil(len(self.lengths) / self.bs)
 
 
+class TwinBatches:
+    """Experiment I: the usual length-grouped batches over all of train, plus extra batches that each hold
+    bs//2 opposite-label near-twin pairs (data/processed/train_twins.csv) laid out as [u1, s1, u2, s2, ...].
+    Pair batches index into a copy of the pair prompts appended after the train items (offset n_train)."""
+
+    def __init__(self, base, n_train, pair_lengths, bs, seed):
+        self.base, self.n, self.pl, self.k, self.seed, self.epoch = base, n_train, np.asarray(pair_lengths), bs // 2, seed, 0
+
+    def __iter__(self):
+        rng = np.random.default_rng(self.seed + 1000 + self.epoch)
+        self.epoch += 1
+        batches = list(self.base)
+        order = rng.permutation(len(self.pl))
+        chunk = 50 * self.k
+        for s in range(0, len(order), chunk):
+            c = order[s:s + chunk]
+            c = c[np.argsort(-self.pl[c], kind="stable")]
+            for i in range(0, len(c), self.k):
+                batches.append([self.n + 2 * p + j for p in c[i:i + self.k] for j in (0, 1)])
+        rng.shuffle(batches)
+        return iter(batches)
+
+    def __len__(self):
+        return len(self.base) + math.ceil(len(self.pl) / self.k)
+
+
 def parse():
     a = argparse.ArgumentParser()
     a.add_argument("--name", required=True)
@@ -83,6 +109,10 @@ def parse():
     a.add_argument("--save_adapter", action="store_true")
     a.add_argument("--init_adapter", default=None,
                    help="continue training from a saved LoRA adapter (models/<name>); new optimizer and schedule")
+    a.add_argument("--twins", action="store_true",
+                   help="experiment I: extra batches of opposite-label near-twin pairs with a margin loss on their logit gap")
+    a.add_argument("--twin_margin", type=float, default=4.0, help="wanted gap (logit_U - logit_S) between U and S twin")
+    a.add_argument("--twin_lambda", type=float, default=0.5, help="weight of the pair margin loss")
     a.add_argument("--no_group_by_length", dest="group_by_length", action="store_false")
     a.add_argument("--aug_rom", action="store_true",
                    help="experiment A1: add the romanised copy of each training prompt (data/processed/train_rom.csv), same label")
@@ -153,12 +183,34 @@ def main():
           f"GPU after load {torch.cuda.memory_allocated() / 2**30:.2f} GB", flush=True)
     pad_id = tok.pad_token_id
 
-    data = list(zip(enc_tr, train.y.tolist()))
-    if args.group_by_length:
+    data = [(x, y_, 0) for x, y_ in zip(enc_tr, train.y.tolist())]  # (tokens, label, 1 if in a twin-pair batch)
+    pair_lengths = []
+    if args.twins:
+        tw = pd.read_csv(os.path.join(os.path.dirname(RAW), "processed", "train_twins.csv"), dtype={"id_u": str, "id_s": str})
+        pos = {i: k for k, i in enumerate(train.id.astype(str))}
+        tw = tw[tw.id_u.isin(pos) & tw.id_s.isin(pos)]
+        for iu, is_ in zip(tw.id_u, tw.id_s):
+            a_, b_ = pos[iu], pos[is_]
+            assert train.y.iloc[a_] == 1 and train.y.iloc[b_] == 0
+            data += [(enc_tr[a_], 1, 1), (enc_tr[b_], 0, 1)]
+            pair_lengths.append(max(len(enc_tr[a_]), len(enc_tr[b_])))
+        print(f"twins: {len(pair_lengths)} opposite-label pairs as extra pair batches "
+              f"(margin {args.twin_margin}, lambda {args.twin_lambda})", flush=True)
+    base_collate = collate(pad_id)
+
+    def collate3(batch):
+        ids, att, y = base_collate([(b[0], b[1]) for b in batch])
+        return ids, att, y, all(b[2] for b in batch)
+
+    if args.twins:
+        base = LengthGroupedBatches([len(x) for x in enc_tr], args.bs, args.seed)
+        dl = DataLoader(data, batch_sampler=TwinBatches(base, len(enc_tr), pair_lengths, args.bs, args.seed),
+                        collate_fn=collate3, num_workers=0)
+    elif args.group_by_length:
         dl = DataLoader(data, batch_sampler=LengthGroupedBatches([len(x) for x in enc_tr], args.bs, args.seed),
-                        collate_fn=collate(pad_id), num_workers=0)
+                        collate_fn=collate3, num_workers=0)
     else:
-        dl = DataLoader(data, batch_size=args.bs, shuffle=True, collate_fn=collate(pad_id), num_workers=0)
+        dl = DataLoader(data, batch_size=args.bs, shuffle=True, collate_fn=collate3, num_workers=0)
     steps = math.ceil(len(dl) / args.grad_accum) * args.epochs
     opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=args.lr, weight_decay=args.wd)
     sch = get_linear_schedule_with_warmup(opt, int(args.warmup * steps), steps)
@@ -170,12 +222,18 @@ def main():
     model.train()
     t_train = time.time()
     for ep in range(1, args.epochs + 1):
-        tot, n = 0.0, 0
-        for step, (ids, att, y) in enumerate(dl, 1):
+        tot, n, ptot, pn = 0.0, 0, 0.0, 0
+        for step, (ids, att, y, is_pair) in enumerate(dl, 1):
             with torch.autocast("cuda", dtype=dtype):
                 extra = {"token_type_ids": torch.zeros_like(ids).to(device)} if needs_tt else {}
                 logits = model(input_ids=ids.to(device), attention_mask=att.to(device), **extra).logits.float()
-            loss = torch.nn.functional.cross_entropy(logits, y.to(device)) / args.grad_accum
+            loss = torch.nn.functional.cross_entropy(logits, y.to(device))
+            if is_pair:
+                d = logits[:, 1] - logits[:, 0]
+                pl = torch.relu(args.twin_margin - (d[0::2] - d[1::2])).mean()
+                loss = loss + args.twin_lambda * pl
+                ptot += pl.item(); pn += 1
+            loss = loss / args.grad_accum
             if not torch.isfinite(loss):
                 raise SystemExit(f"non-finite loss at epoch {ep} step {step}: stopping")
             loss.backward()
@@ -186,7 +244,8 @@ def main():
             if step % 50 == 0:
                 el = time.time() - t_train
                 print(f"  ep {ep} step {step}/{len(dl)} loss {tot / n:.4f} ({el:.0f}s, "
-                      f"~{el / step * len(dl) / 60:.0f} min/epoch, {torch.cuda.max_memory_allocated() / 2**30:.1f} GB peak)",
+                      f"~{el / step * len(dl) / 60:.0f} min/epoch, {torch.cuda.max_memory_allocated() / 2**30:.1f} GB peak)"
+                      + (f" | pair margin loss {ptot / max(pn, 1):.3f} over {pn} pair batches" if args.twins else ""),
                       flush=True)
             if args.max_steps and step >= args.max_steps:
                 print(f"smoke test: stopping after {step} batches, peak {torch.cuda.max_memory_allocated() / 2**30:.2f} GB, "
@@ -255,6 +314,8 @@ def main():
         row["method"] += " +score_rom"
     if args.aug_rom:
         row["method"] += " +aug_rom"
+    if args.twins:
+        row["method"] += f" +twins m{args.twin_margin} l{args.twin_lambda}"
     save_json(meta, os.path.join(out_dir, "meta.json"))
     log_experiment(row)
     print("done:", row, flush=True)
