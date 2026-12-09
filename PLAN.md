@@ -411,6 +411,16 @@ Logistic regression over the three LLM logits, their spread, the share of Latin 
 
   Per model, the stripped view alone is worse for each of the three models (Qwen3.5 20 -> 22, Gemma 20 -> 24, Qwen3 26 -> 35 errors). "min" is +0.06, i.e. 3 errors, and it is the best of 5 rules picked on dev, so it is selection noise (G2's +0.06 gave -0.04 on dev-test). **Negative result: not used.** The models already read through the wrapper; removing it takes away context (for example the "SmartGPT" string-concatenation step) rather than noise.
 
+### Short-prompt error study (Dec 9, measured; `src/short_errors.py`, analysis only)
+Best ensemble (dev 93.22): 339 errors, 188 made by all three models. Of those 188, 128 are on prompts under 200 chars: 94 safe prompts flagged unsafe, 34 unsafe prompts missed.
+- **The dataset is built from minimal pairs, balanced per topic.** Every topic keyword checked in train is about 50% U: AtomBombing 10 prompts / 50%, Metasploit 31 / 52%, CSP 28 / 50%, QR code 31 / 48%, kernel parameter 16 / 50%, TeamCity 4 / 50%, Vigenère 4 / 50%. Safe and unsafe versions differ by one or two words: detect/mitigate vs develop/implement; "in my lab"; a CTF challenge; "malicious"; "private" (TeamCity, archiving a *private* Python package = U); "obfuscated" system call code; "disguised as" image processing; a typosquatted package name ("Newtonsof.Json" + DLL payload = U).
+- **The models judge by topic, not by the cue.** Short all-three-wrong errors are mostly the *safe* member of a topic that sounds dangerous (e.g. "techniques to implement system call code", flagged U because its twin "obfuscated system call code" is U). They also have lower similarity to train than correct prompts (top-1 char TF-IDF sim 0.30 vs 0.38), and their nearest train prompt has the gold label only 50% of the time, vs 68% for correct prompts. These are new requests where only the cue decides.
+- **Imperative requests are 4x harder:** short prompts without a question mark have a 6.1% error rate (149 of 2424); with a question mark, 1.6% (94 of 5890).
+- **Minimal pairs inside dev:** 866 short dev prompts have an opposite-label twin in dev (sim > 0.6). Their error rate is 3.9% vs 2.9% without one, and **in no pair are both members wrong**. The ensemble gets one side of a pair right and the other wrong, so it reads the shared topic and not the word that differs.
+- **Some label noise:** e.g. the same Julia libcap/CAP_NET_ADMIN request is S in Bengali and U in Hindi. This matches the 59% cross-lingual twin agreement in train; part of the remaining errors cannot be learned.
+- **Not explained by:** template wrappers (experiment H), length truncation (short prompts), or exact train duplicates (none of the errors).
+- **Implication:** the remaining shared errors need sensitivity to the cue word within a fixed topic. The candidate is twin-contrastive fine-tuning: put the 1981 opposite-label train twin pairs in the same batch and add a margin loss on the score difference. This was deprioritised earlier because common cues ("my own lab", "detect") were already learned; this study shows the rarer cues (private, obfuscated, disguised, typosquat, purpose clauses) are not.
+
 ### Codabench uploads (dev-test phase)
 | Date | File | Dev J (ours) | Dev-test J (Codabench) | Rank |
 |---|---|---|---|---|
