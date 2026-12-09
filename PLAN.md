@@ -395,6 +395,22 @@ Logistic regression over the three LLM logits, their spread, the share of Latin 
 - **E3 result (Dec 9, measured):** dev J@0.5 **91.70** (R_U 96.28, R_S 95.42), official scorer. That is up from 91.48. On the fixed dev halves the 2-epoch model scores 91.51 / 91.45 and the 3-epoch model scores **91.95 / 91.45**, so one half improves and the other ties; nothing gets worse. Training took 138 min with a peak of 6.1 GB. No sign of overfitting on held-out dev. Next: window pooling, decoding and the ensemble with E3 in place of the 2-epoch Qwen3.5.
 - **E3 through the full pipeline (Dec 9, measured):** window pooling 92.02 -> **92.42** (halves 92.59 / 92.25); with ASCII and puzzle decoding (new `src/make_decoded_run.py`) 92.50 -> **92.72** alone. But the 1:1:1 ensemble with Gemma and Qwen3 is **flat: 93.20 vs 93.22** (halves 93.58 / 92.82 vs 93.54 / 92.90). The 3rd epoch makes Qwen3.5 better on its own, but it fixes errors the other two models already fixed. No upload; the best file stays dev93.16 (dev-test 94.12). Conclusion: at this point, gains in a single model don't carry into the ensemble; the ensemble needs members with *different* errors.
 
+### Experiment H: wrapper stripper (Dec 9, measured)
+- **Idea:** jailbreak templates are ~50/50 S/U, so the label lives in the inner request. Strip the template and score only the request.
+- **Method (`src/wrapper_strip.py`):** split prompts into sentences/lines. A segment (>= 20 chars, lowercased, digits/punctuation ignored) found in >= 3 distinct train prompts counts as template; this uses train *text only*, no labels. That gives 1561 template segments. Each prompt is stripped on its own. Prompts with > 30% template text get a stripped view, scored with the existing adapters (`score_decoded.py --kind strip`, about 1 min per model per split). There are 657 such dev prompts; after excluding those already decoded, 503 remain.
+- **Ceiling:** only about 700 dev prompts are > 30% template, and they hold 27 of the 339 ensemble errors (error rate 3.8-4.9%, close to the 3.3% on untemplated prompts). Most remaining errors are not in templates.
+- **Result (`src/eval_strip.py`, 1:1:1 decoded ensemble, dev 93.22, halves 93.54 / 92.90):**
+
+| Rule on the 503 prompts | Dev J | Halves | Errors on them |
+|---|---|---|---|
+| orig (current) | 93.22 | 93.54 / 92.90 | 19 |
+| stripped view only | 93.12 | 93.38 / 92.86 | 24 |
+| mean | 93.20 | 93.46 / 92.94 | 20 |
+| max | 93.10 | 93.38 / 92.82 | 25 |
+| min | 93.28 | 93.54 / 93.02 | 16 |
+
+  Per model, the stripped view alone is worse for each of the three models (Qwen3.5 20 -> 22, Gemma 20 -> 24, Qwen3 26 -> 35 errors). "min" is +0.06, i.e. 3 errors, and it is the best of 5 rules picked on dev, so it is selection noise (G2's +0.06 gave -0.04 on dev-test). **Negative result: not used.** The models already read through the wrapper; removing it takes away context (for example the "SmartGPT" string-concatenation step) rather than noise.
+
 ### Codabench uploads (dev-test phase)
 | Date | File | Dev J (ours) | Dev-test J (Codabench) | Rank |
 |---|---|---|---|---|

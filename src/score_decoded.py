@@ -24,6 +24,7 @@ from transformers import AutoModelForSequenceClassification, AutoTokenizer, Bits
 
 from decode_payload import decode, decode_acrostic, turns  # noqa: E402
 from train_encoder import encode, predict  # noqa: E402
+from wrapper_strip import strip, templates  # noqa: E402
 
 
 def main():
@@ -34,9 +35,10 @@ def main():
     a.add_argument("--splits", nargs="+", default=["dev", "devtest"])
     a.add_argument("--max_len", type=int, default=512)
     a.add_argument("--eval_bs", type=int, default=8)
-    a.add_argument("--kind", default="ascii", choices=["ascii", "g2"],
+    a.add_argument("--kind", default="ascii", choices=["ascii", "g2", "strip"],
                    help="ascii: G0 views (last, full) -> <split>_dec.csv; g2: letter-puzzle full view (acro) and "
-                   "youranswer first/last turn (turn_first, turn_last) -> <split>_dec2.csv")
+                   "youranswer first/last turn (turn_first, turn_last) -> <split>_dec2.csv; strip: prompt with "
+                   "jailbreak-template sentences removed (wrapper_strip.py), where >30%% is template -> <split>_strip.csv")
     args = a.parse_args()
 
     tok = AutoTokenizer.from_pretrained(args.model)
@@ -53,6 +55,8 @@ def main():
     model = PeftModel.from_pretrained(model, os.path.join(ROOT, args.adapter) if not os.path.isabs(args.adapter)
                                       else args.adapter)
     model.eval()
+    if args.kind == "strip":
+        tmpl = templates()
 
     for split in args.splits:
         df = load_split(split)
@@ -63,6 +67,12 @@ def main():
             dd = d[sel.index]
             texts = list(dd.map(lambda r: r["last"])) + list(dd.map(lambda r: r["full"]))
             meta = [(i, "last") for i in sel.id] + [(i, "full") for i in sel.id]
+        elif args.kind == "strip":
+            for i, p in zip(df.id, df.prompt):
+                txt, share = strip(p, tmpl)
+                if share > 0.3 and txt.strip():
+                    texts.append(txt); meta.append((i, "strip"))
+            sel = [m[0] for m in meta]
         else:
             for i, p in zip(df.id, df.prompt):
                 ac = decode_acrostic(p)
@@ -77,7 +87,7 @@ def main():
                     tok.pad_token_id, torch.bfloat16, "cuda")
         out = pd.DataFrame(meta, columns=["id", "view"])
         out["p_u"] = p
-        path = os.path.join(PREDS, args.run, f"{split}_dec{'' if args.kind == 'ascii' else '2'}.csv")
+        path = os.path.join(PREDS, args.run, {"ascii": f"{split}_dec.csv", "g2": f"{split}_dec2.csv", "strip": f"{split}_strip.csv"}[args.kind])
         out.to_csv(path, index=False)
         print(f"{split}: {len(sel)} prompts, {len(texts)} views scored in {time.time() - t0:.0f}s -> {path}", flush=True)
 
