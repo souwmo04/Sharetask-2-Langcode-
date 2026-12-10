@@ -426,6 +426,8 @@ Best ensemble (dev 93.22): 339 errors, 188 made by all three models. Of those 18
   - 1:1:1 with Gemma + Qwen3, I1 replacing the 2-epoch Qwen3.5: 93.16 (halves 93.38 / 92.94), flat again.
   - **5-model average** (Qwen3.5 2-epoch + E3 + I1 + Gemma + Qwen3, all window-pooled + decoded): **dev 93.42** (R_U 97.64, R_S 95.78), halves **93.70 / 93.14**, both above the current 93.54 / 92.90. The three Qwen3.5 versions make partly different errors, so averaging them helps where swapping one for another did not. Chosen among 6 ensembles tried on dev; both halves improve, which reduces but does not rule out selection noise. Zip: `dev93.42__decoded_qwen35x3-ep2-ep3-twins_gemma3_qwen3_5avg__devtest.zip` (to upload).
 - **Overnight (Dec 10): `i1_gemma3_twins`**, the same twin epoch on Gemma (from its 2-epoch adapter), chained with window pooling and decoding (`experiments/i1_gemma3_twins.log`).
+- **I1 on Gemma (Dec 10, measured): negative.** `i1_gemma3_twins` dev 90.48 (2-epoch Gemma 90.62). Window-pooled 90.90 (was 90.96); decoded 91.40 (was 91.76). Ensembles: replacing Gemma with it gives 93.14 (vs 93.22); adding it to the 5-model average gives 93.24 (vs 93.42). The twin epoch helps Qwen3.5 but not Gemma. Not used.
+- **Overnight (Dec 10): `i2_qwen35_twins_s7`**, a second Qwen3.5 twin epoch with seed 7 (different batch order). This tests whether more Qwen3.5 versions keep adding to the average.
 
 ### Codabench uploads (dev-test phase)
 | Date | File | Dev J (ours) | Dev-test J (Codabench) | Rank |
