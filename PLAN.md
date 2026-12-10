@@ -462,3 +462,14 @@ Each step ends with: a dev score in `experiments/log.csv`, a decision on what to
 - Smoke test: 1.12 s/batch (bs 2 x 16 accumulation), about 187 min/epoch, peak 7.13 GB, prediction 134.6 ms/prompt.
 - Notebook `qwen3-8b-size-study-train`, Version #1, Save & Run All (background), started 12:11 AM.
 - Outputs `s1_qwen3_8b_stage1.zip` and `s1_qwen3_8b_train.zip`. Windows and decoded views come next, in a 'post' run.
+
+### Dec 11: size study, Qwen3.5-0.8B result (laptop)
+| Run | dev J | halves |
+|---|---|---|
+| s1_qwen35_08b (2 ep, lr 1e-4, 170 min, 1.9 GB) | 86.28 | 86.86 / 85.70 |
+| + window pooling (winstack) | 86.48 | 87.02 / 85.95 |
+| + decoded views (dec2) | 87.46 | 87.89 / 87.03 |
+| reference: qwen35_4b_qlora_r16 | 91.48 | 91.51 / 91.45 |
+| reference: 4B + winstack + dec2 | 92.50 | 92.46 / 92.54 |
+- The decoded views add +0.98 at 0.8B (+1.0 at 4B), so the deobfuscation gain does not depend on model size.
+- The 0.8B model is 5.0 points below 4B.
