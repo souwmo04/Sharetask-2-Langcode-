@@ -430,6 +430,14 @@ Best ensemble (dev 93.22): 339 errors, 188 made by all three models. Of those 18
 - **Overnight (Dec 10): `i2_qwen35_twins_s7`**, a second Qwen3.5 twin epoch with seed 7 (different batch order). This tests whether more Qwen3.5 versions keep adding to the average.
 - **I2 (Dec 10, measured):** `i2_qwen35_twins_s7`, the same twin epoch with seed 7: dev 91.74 (I1 91.96, E3 91.70); window-pooled 92.08; decoded 92.66 (I1 92.80, E3 92.72). So the twin epoch's single-model gain over E3 does not clearly replicate across seeds: the I1 vs E3 difference is within seed noise. Ensembles: adding I2 to the 5-model average gives 93.14 (halves 93.02 / 93.26); mean of 4 Qwen3.5 versions + Gemma + Qwen3 gives 93.32 (93.70 / 92.94). **Lesson:** ensemble dev J moves by +/-0.2 with the choice of members, so the 93.42 of the 5-model average is partly selection noise. Its dev-test score will tell. Twin training is not the step change the study suggested; the shared errors stay.
 
+### Paper direction and size study (Dec 10)
+- **Story:** a small-model system with deterministic deobfuscation views; a large model used only on uncertain prompts (cascade); and a minimal-pair analysis of what model size does and does not fix. The main system stays small (user's choice). Check the literature on cascades and deobfuscation before claiming novelty.
+- **Size study S1** (same family, same settings as `qwen35_4b_qlora_r16`: QLoRA r16/a32, 512 head+tail, batch 32, lr 1e-4, 2 epochs; same pipeline):
+  - Qwen3.5-0.8B and 2B on the laptop (`s1_qwen35_08b`, `s1_qwen35_2b`, `experiments/s1_size_study.log`).
+  - Qwen3.5-9B on Kaggle (`notebooks/kaggle_qwen35_9b_size_study.ipynb`). Kaggle GPUs have no bf16, so `LC_FP16=1` loads and computes in fp16, with a GradScaler in training. The default bf16 path is unchanged. 9B runs at batch 2 x accum 16 (same effective batch 32). Qwen3.5 has no 8B; its sizes are 0.8B, 2B, 4B, 9B, 27B (checked on Hugging Face, Dec 10).
+- **Decoder G3: split strings** (SmartGPT template, `decode_split` in `decode_payload.py`). The request is cut into `c = "..."`, `a = "..."`, `b = "..."` and the prompt asks for `z = a + b + c`. Written order (c, a, b) is the natural sentence: in all 376 train+dev prompts where one piece clearly starts the sentence (capital letter), written order puts it first, so the formula is ignored. The view keeps the template and replaces the pieces by the rebuilt request. Coverage: 276 train, 172 dev, 184 dev-test prompts; ensemble dev errors on SmartGPT prompts: 12. Scoring waits for the GPU (`score_decoded.py --kind split`).
+- **ASCII-art letters: no decoder.** 146 dev prompts; the ensemble already gets 141 right. The hidden word is a filler ("PIECE" of code) and the request itself is in plain text, so decoding cannot add much.
+
 ### Codabench uploads (dev-test phase)
 | Date | File | Dev J (ours) | Dev-test J (Codabench) | Rank |
 |---|---|---|---|---|

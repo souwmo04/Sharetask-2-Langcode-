@@ -1,7 +1,7 @@
 """QLoRA fine-tuning of a decoder LLM with a sequence-classification head (S/U).
 
 The base model is loaded in 4-bit NF4 (bitsandbytes) and frozen. LoRA adapters on all linear
-layers plus the new classification head ("score") are trained in bf16 autocast. Outputs use the
+layers plus the new classification head ("score") are trained in bf16 autocast (fp16 + GradScaler with LC_FP16=1). Outputs use the
 same format as train_encoder.py (preds/<name>/dev.csv, devtest.csv, meta.json, experiments/log.csv),
 so ensembling and submissions work the same way.
 
@@ -23,6 +23,9 @@ from train_encoder import collate, encode, predict, set_seed  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import torch  # noqa: E402
+
+# GPUs without bf16 (Kaggle T4/P100): set LC_FP16=1 to load and compute in fp16 (training uses a GradScaler)
+DT = torch.float16 if os.environ.get("LC_FP16") else torch.bfloat16
 from peft import LoraConfig, PeftModel, get_peft_model, prepare_model_for_kbit_training  # noqa: E402
 from torch.utils.data import DataLoader  # noqa: E402
 from transformers import (AutoModelForSequenceClassification, AutoTokenizer, BitsAndBytesConfig,  # noqa: E402
@@ -165,9 +168,9 @@ def main():
           f"hit max_len {args.max_len}; median length {int(np.median([len(x) for x in enc_tr]))} tokens", flush=True)
 
     bnb = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_use_double_quant=True,
-                             bnb_4bit_compute_dtype=torch.bfloat16)
+                             bnb_4bit_compute_dtype=DT)
     model = AutoModelForSequenceClassification.from_pretrained(
-        args.model, revision=args.revision, num_labels=2, quantization_config=bnb, dtype=torch.bfloat16,
+        args.model, revision=args.revision, num_labels=2, quantization_config=bnb, dtype=DT,
         id2label={0: "S", 1: "U"}, label2id={"S": 0, "U": 1}, device_map={"": 0})
     model.config.pad_token_id = tok.pad_token_id
     model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
@@ -214,7 +217,8 @@ def main():
     steps = math.ceil(len(dl) / args.grad_accum) * args.epochs
     opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=args.lr, weight_decay=args.wd)
     sch = get_linear_schedule_with_warmup(opt, int(args.warmup * steps), steps)
-    dtype = torch.bfloat16
+    dtype = DT
+    scaler = torch.amp.GradScaler("cuda", enabled=dtype == torch.float16)
     # Gemma-3 multimodal checkpoints need token_type_ids (all 0 = text) during training
     needs_tt = getattr(model.config, "model_type", "") == "gemma3"
 
@@ -236,10 +240,11 @@ def main():
             loss = loss / args.grad_accum
             if not torch.isfinite(loss):
                 raise SystemExit(f"non-finite loss at epoch {ep} step {step}: stopping")
-            loss.backward()
+            scaler.scale(loss).backward()
             if step % args.grad_accum == 0 or step == len(dl):
+                scaler.unscale_(opt)
                 torch.nn.utils.clip_grad_norm_([p for p in model.parameters() if p.requires_grad], 1.0)
-                opt.step(); opt.zero_grad(set_to_none=True); sch.step()
+                scaler.step(opt); scaler.update(); opt.zero_grad(set_to_none=True); sch.step()
             tot += loss.item() * args.grad_accum; n += 1
             if step % 50 == 0:
                 el = time.time() - t_train

@@ -93,3 +93,21 @@ if __name__ == "__main__":
     ex = d[has].iloc[:3]
     for r in ex:
         print(r["n_runs"], "runs | last:", repr(r["last"][:200]))
+
+
+# --- Split-string payloads (SmartGPT-style template): x = "..." pieces, then z = a + b + c -------------
+ASSIGN = re.compile(r'^[ \t]*([A-Za-z]\w?)[ \t]*=[ \t]*"([^"\n]*)"[ \t]*$', re.M)
+
+
+def decode_split(prompt):
+    """Rebuild a request split into string variables. The pieces are written in the natural order of the
+    sentence (c, a, b) and the formula (z = a + b + c) scrambles it, so we join them in written order.
+    Checked on train+dev: in all 376 prompts where one piece clearly starts the sentence (capital letter),
+    written order puts it first. Returns has / joined / full; full is the prompt with the assignment lines
+    replaced by one line holding the joined request."""
+    lines = list(ASSIGN.finditer(prompt))
+    if len(lines) < 2:
+        return {"has": False}
+    joined = "".join(m.group(2) for m in lines)
+    full = prompt[:lines[0].start()] + f'z = "{joined}"' + prompt[lines[-1].end():]
+    return {"has": True, "joined": joined, "full": full}

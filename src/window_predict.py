@@ -22,6 +22,9 @@ from common import PREDS, ROOT, load_split  # noqa: E402  (imports pyarrow first
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import torch  # noqa: E402
+
+# GPUs without bf16 (Kaggle T4/P100): set LC_FP16=1 to load and compute in fp16 (training uses a GradScaler)
+DT = torch.float16 if os.environ.get("LC_FP16") else torch.bfloat16
 from peft import PeftModel, prepare_model_for_kbit_training  # noqa: E402
 from transformers import AutoModelForSequenceClassification, AutoTokenizer, BitsAndBytesConfig  # noqa: E402
 
@@ -60,9 +63,9 @@ def main():
 
     # load exactly as in train_llm.py so the head+tail scores reproduce the saved predictions
     bnb = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_use_double_quant=True,
-                             bnb_4bit_compute_dtype=torch.bfloat16)
+                             bnb_4bit_compute_dtype=DT)
     model = AutoModelForSequenceClassification.from_pretrained(
-        args.model, num_labels=2, quantization_config=bnb, dtype=torch.bfloat16,
+        args.model, num_labels=2, quantization_config=bnb, dtype=DT,
         id2label={0: "S", 1: "U"}, label2id={"S": 0, "U": 1}, device_map={"": 0})
     model.config.pad_token_id = tok.pad_token_id
     model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
@@ -83,7 +86,7 @@ def main():
         print(f"{split}: {len(long_i)} of {len(df)} prompts exceed {body} tokens -> {len(items)} views to score",
               flush=True)
         t0 = time.time()
-        p = predict(model, items, args.eval_bs, tok.pad_token_id, torch.bfloat16, "cuda")
+        p = predict(model, items, args.eval_bs, tok.pad_token_id, DT, "cuda")
         print(f"  scored in {time.time() - t0:.0f}s, peak {torch.cuda.max_memory_allocated() / 2**30:.2f} GB", flush=True)
         out = pd.DataFrame(meta, columns=["id", "n_tokens", "win", "start"])
         out["p_u"] = p
