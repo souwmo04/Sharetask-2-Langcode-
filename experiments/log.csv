@@ -11,3 +11,4 @@ time,name,model,max_len,trunc,epochs,lr,bs,seed,train_on,best_epoch,train_min,de
 2026-12-09 03:10,e3_qwen35_4b_ep3,Qwen/Qwen3.5-4B,512,headtail,1,5e-05,32,42,train,1,138.3,91.7,96.28,95.42,0.3094,91.88,97.26,94.62,qlora r16 a32 +from qwen35_4b_qlora_r16
 2026-12-10 02:17,i1_qwen35_twins,Qwen/Qwen3.5-4B,512,headtail,1,5e-05,32,42,train,1,194.0,91.96,96.74,95.22,0.4966,91.98,96.76,95.22,qlora r16 a32 +from qwen35_4b_qlora_r16 +twins m4.0 l0.5
 2026-12-10 05:58,i1_gemma3_twins,models/gemma-3-4b-it-text,512,headtail,1,5e-05,32,42,train,1,150.3,90.48,95.72,94.76,0.2954,90.96,96.54,94.42,qlora r16 a32 +from gemma3_4b_qlora_r16 +twins m4.0 l0.5
+2026-12-10 09:55,i2_qwen35_twins_s7,Qwen/Qwen3.5-4B,512,headtail,1,5e-05,32,7,train,1,167.3,91.74,97.2,94.54,0.7659,91.86,96.46,95.4,qlora r16 a32 +from qwen35_4b_qlora_r16 +twins m4.0 l0.5
