@@ -448,6 +448,7 @@ Best ensemble (dev 93.22): 339 errors, 188 made by all three models. Of those 18
 | Dec 8 | dev92.54__qwen35-winstack_gemma3_qwen3-winstack_1-1-1__devtest.zip | 92.54 | 93.16 | |
 | Dec 8 | dev93.16__decoded_qwen35-gemma3-qwen3-winstack_1-1-1__devtest.zip | 93.16 | **94.12** | |
 | Dec 9 | dev93.22__decoded-ascii-puzzle_qwen35-gemma3-qwen3-winstack_1-1-1__devtest.zip | 93.22 | 94.08 | |
+| Dec 10 | dev93.42__decoded_qwen35x3-ep2-ep3-twins_gemma3_qwen3_5avg__devtest.zip | 93.42 | **94.18** (best) | |
 
 Dev tracks dev-test (+0.72 here; XLM-R alone matched exactly), so dev stays the selection set.
 Gap to 5th place (96.26): 5.32 points.
