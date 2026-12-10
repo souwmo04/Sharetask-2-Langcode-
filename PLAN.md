@@ -455,3 +455,10 @@ Gap to 5th place (96.26): 5.32 points.
 
 ## Weekly check-in
 Each step ends with: a dev score in `experiments/log.csv`, a decision on what to keep, and the next step.
+
+### Dec 11: Qwen3-8B-Base size-study run on Kaggle (started)
+- Qwen3.5-9B is not possible on the T4: its fla Triton kernels need 69,640 bytes of shared memory and the T4 has 65,536.
+- So the large model is Qwen3-8B-Base, the same family as our Qwen3-4B-Base member, with the same schedule: 1 epoch at lr 1e-4, then 1 epoch at lr 5e-5.
+- Smoke test: 1.12 s/batch (bs 2 x 16 accumulation), about 187 min/epoch, peak 7.13 GB, prediction 134.6 ms/prompt.
+- Notebook `qwen3-8b-size-study-train`, Version #1, Save & Run All (background), started 12:11 AM.
+- Outputs `s1_qwen3_8b_stage1.zip` and `s1_qwen3_8b_train.zip`. Windows and decoded views come next, in a 'post' run.
