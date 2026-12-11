@@ -525,3 +525,10 @@ The 5 ensemble members scored the joined-string view on the 172 dev prompts that
 - Smoke tests: with accelerate offload, 9.1 GB peak and 10.5 s/batch (spills to shared memory). With the CPU lookup, **4.83 GB, 1.28 s/batch, ~107 min/epoch**, prediction 54.7 ms/prompt.
 - Full run gemma4_e4b_qlora_r16 started: 2 epochs, lr 1e-4, bs 4x8 (Gemma 3 recipe), then windows and decoded views.
 - The 15 GB download is in hf_cache/ (gitignored).
+
+## Gemma-4-E4B member: result (negative)
+- Full run `gemma4_e4b_qlora_r16` (2 epochs, lr 1e-4, bs 4x8, CPU per-layer embedding): 220.9 min train, 5.5 GB peak, 40.7M trainable.
+- Dev J@0.5: epoch 1 71.14 (R_U 76.08, R_S 95.06; loss 0.526), epoch 2 **78.54** (R_U 83.60, R_S 94.94; loss 0.109). Gemma-3-4B same recipe: 89.46 / 90.62 (loss 0.275 / 0.068).
+- Ensemble (dev, halves on id-sorted order with rng(0) perm): 5avg 93.42 (93.85/92.99); 5avg + g4 raw 93.24 (93.53/92.95); gemma3 swapped for g4 93.32 (93.49/93.15). Not used.
+- window_predict failed for Gemma 4 (PeftModel.from_pretrained re-dispatch: "offload the whole model to the disk"); not fixed since the base score is far below.
+- Likely causes not tested: KV-shared layers (num_kv_shared_layers 18) with use_cache=False under gradient checkpointing, final_logit_softcapping, or the instruction-tuned checkpoint. Dropped as a member.
