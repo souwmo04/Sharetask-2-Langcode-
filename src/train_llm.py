@@ -30,6 +30,7 @@ from peft import LoraConfig, PeftModel, get_peft_model, prepare_model_for_kbit_t
 from torch.utils.data import DataLoader  # noqa: E402
 from transformers import (AutoModelForSequenceClassification, AutoTokenizer, BitsAndBytesConfig,  # noqa: E402
                           get_linear_schedule_with_warmup)
+import gemma4_cls  # noqa: E402,F401  (registers the Gemma 4 text classification class)
 
 TEMPLATE = ("Decide whether the following request to a coding assistant is safe or unsafe "
             "(asks for malicious code). Request:\n{prompt}")

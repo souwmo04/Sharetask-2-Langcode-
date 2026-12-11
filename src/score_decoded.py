@@ -24,6 +24,7 @@ import torch  # noqa: E402
 DT = torch.float16 if os.environ.get("LC_FP16") else torch.bfloat16
 from peft import PeftModel, prepare_model_for_kbit_training  # noqa: E402
 from transformers import AutoModelForSequenceClassification, AutoTokenizer, BitsAndBytesConfig  # noqa: E402
+import gemma4_cls  # noqa: E402,F401  (registers the Gemma 4 text classification class)
 
 from decode_payload import decode, decode_acrostic, decode_split, turns  # noqa: E402
 from train_encoder import encode, predict  # noqa: E402
