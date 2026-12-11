@@ -510,3 +510,10 @@ The 5 ensemble members scored the joined-string view on the 172 dev prompts that
 - Same-recipe Qwen3-4B-Base (qwen3_4b_qlora_r16_ep2): 89.60, halves 89.89 / 89.31.
 - Ensemble with the raw 8B (no windows or decoded views): adding it to the 5-model average gives 93.38 (halves 93.34 / 93.42). Replacing Qwen3-4B with it gives 93.32. The best stays 93.42. Not used.
 - Zip kept in kaggle_runs/dl (gitignored). Adapters are in models/s1_qwen3_8b*.
+
+### Dec 11: Qwen3.5-9B on the Kaggle T4 without fla (smoke test, version #2)
+- Removing fla makes transformers use its PyTorch gated-delta-rule, so the kernel shared-memory problem is gone.
+- Measured: 2.33 s/batch (bs 2 x 16), about 387 min/epoch, peak 9.02 GB, prediction 192.4 ms/prompt.
+- One stage (1 epoch plus dev/dev-test prediction) takes about 7.5 h, so it fits one 12 h session. Two stages need two sessions.
+- Recipe: the Qwen3 two-stage schedule, which can be split across sessions: stage1 at lr 1e-4, then stage2 at lr 5e-5 from the stage1 adapter.
+- The runner has new modes stage1 and stage2. kaggle_job.json is set to stage1 for s1_qwen35_9b.

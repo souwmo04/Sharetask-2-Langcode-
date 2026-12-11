@@ -93,6 +93,19 @@ def main():
         sh([py, "src/train_llm.py", "--name", NAME, *common, "--epochs", "1", "--lr", "5e-5",
             "--init_adapter", f"models/{e1}", "--save_adapter"])
         pack("train", [f"preds/{e1}", f"models/{e1}", f"preds/{NAME}", f"models/{NAME}", "experiments/log.csv"])
+    elif mode == "stage1":   # one Kaggle session (12 h) holds one stage of a slow model
+        e1 = f"{NAME}_e1"
+        sh([py, "src/train_llm.py", "--name", e1, *common, "--epochs", "1", "--lr", "1e-4", "--save_adapter"])
+        pack("stage1", [f"preds/{e1}", f"models/{e1}", "experiments/log.csv"])
+    elif mode == "stage2":   # needs the stage1 run's output attached as input
+        e1 = f"{NAME}_e1"
+        found = glob.glob(f"/kaggle/input/**/{NAME}_stage1.zip", recursive=True)
+        if not found:
+            sys.exit(f"attach the output of the 'stage1' run: {NAME}_stage1.zip not found under /kaggle/input")
+        sh(["unzip", "-qo", found[0], "-d", REPO])
+        sh([py, "src/train_llm.py", "--name", NAME, *common, "--epochs", "1", "--lr", "5e-5",
+            "--init_adapter", f"models/{e1}", "--save_adapter"])
+        pack("train", [f"preds/{e1}", f"models/{e1}", f"preds/{NAME}", f"models/{NAME}", "experiments/log.csv"])
     elif mode == "post":
         found = glob.glob(f"/kaggle/input/**/{NAME}_train.zip", recursive=True)
         if not found:
@@ -106,7 +119,7 @@ def main():
         sh([py, "src/make_decoded_run.py", "--win_run", f"{NAME}_winstack", "--base_run", NAME])
         pack("post", [f"preds/{NAME}", f"preds/{NAME}_winstack", f"preds/{NAME}_winstack_dec2"])
     else:
-        sys.exit("mode: smoke | train | post")
+        sys.exit("mode: smoke | train | stage1 | stage2 | post")
     # keep the competition data out of the notebook's saved output (only the zip is needed)
     shutil.rmtree(os.path.join(REPO, "data", "raw"), ignore_errors=True)
     shutil.rmtree(os.path.join(REPO, "scorer"), ignore_errors=True)
