@@ -473,3 +473,12 @@ Each step ends with: a dev score in `experiments/log.csv`, a decision on what to
 | reference: 4B + winstack + dec2 | 92.50 | 92.46 / 92.54 |
 - The decoded views add +0.98 at 0.8B (+1.0 at 4B), so the deobfuscation gain does not depend on model size.
 - The 0.8B model is 5.0 points below 4B.
+
+### Dec 11: size study, Qwen3.5-2B result (laptop)
+| Run | dev J | halves |
+|---|---|---|
+| s1_qwen35_2b (2 ep, lr 1e-4, 129 min) | 89.22 | 89.67 / 88.77 |
+| + winstack | 89.42 | 89.87 / 88.97 |
+| + dec2 | 90.44 | 90.74 / 90.14 |
+- Qwen3.5 scaling (base / full pipeline): 0.8B 86.28 / 87.46, 2B 89.22 / 90.44, 4B 91.48 / 92.50.
+- The decoded views add about +1.0 at every size.
