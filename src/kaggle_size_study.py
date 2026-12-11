@@ -15,20 +15,35 @@ Use 'Save Version -> Save & Run All' for train and post, so the run needs no ope
 Results (predictions + adapters, no competition data) are zipped to /kaggle/working/<name>_<mode>.zip.
 """
 import glob
+import json
 import os
 import shutil
 import subprocess
 import sys
 
-MODEL = os.environ.get("LC_MODEL", "Qwen/Qwen3-8B-Base")
-NAME = os.environ.get("LC_NAME", "s1_qwen3_8b")
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# kaggle_job.json (in the repo) says what the next Kaggle run does, so the same notebook can be re-run with
+# 'Save Version' alone: {"mode": ..., "model": ..., "name": ..., "no_fla": true|false}. It overrides the command line.
+JOB = json.load(open(os.path.join(REPO, "kaggle_job.json"))) if os.path.exists(os.path.join(REPO, "kaggle_job.json")) else {}
+MODEL = JOB.get("model", os.environ.get("LC_MODEL", "Qwen/Qwen3-8B-Base"))
+NAME = JOB.get("name", os.environ.get("LC_NAME", "s1_qwen3_8b"))
 PACKAGES = ["transformers==5.5.1", "peft==0.19.1", "bitsandbytes==0.49.2", "accelerate==1.13.0"]
 
 
-def sh(cmd):
+def sh(cmd, echo=None):
+    """Run cmd; with echo, lines containing any of those words are repeated as 'results: ...' (the notebook's
+    log filter keeps those)."""
     print("$", " ".join(cmd), flush=True)
-    r = subprocess.run(cmd, cwd=REPO)
+    if echo:
+        pr = subprocess.Popen(cmd, cwd=REPO, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        for line in pr.stdout:
+            print(line, end="", flush=True)
+            if any(w in line for w in echo):
+                print("results:", line.strip(), flush=True)
+        r = pr
+        r.returncode = pr.wait()
+    else:
+        r = subprocess.run(cmd, cwd=REPO)
     if r.returncode:
         sys.exit(f"failed ({r.returncode}): {' '.join(cmd)}")
 
@@ -47,6 +62,11 @@ def setup():
         shutil.copy(os.path.join(data, f), os.path.join(REPO, "data", "raw", f))
     shutil.copy(os.path.join(data, "score.py"), os.path.join(REPO, "scorer", "scorer", "score.py"))
     sh([sys.executable, "-m", "pip", "install", "-q"] + PACKAGES)
+    if JOB.get("no_fla"):
+        # Qwen3.5: without fla, transformers uses its plain PyTorch gated-delta-rule (the fla kernels need more
+        # shared memory than a T4 has)
+        subprocess.run([sys.executable, "-m", "pip", "uninstall", "-y", "-q", "fla-core", "flash-linear-attention"])
+        print("fla removed: using the PyTorch fallback for linear attention", flush=True)
     subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv"])
 
 
@@ -58,12 +78,14 @@ def pack(mode, paths):
 
 
 def main():
-    mode = sys.argv[1] if len(sys.argv) > 1 else "smoke"
+    mode = JOB.get("mode") or (sys.argv[1] if len(sys.argv) > 1 else "smoke")
+    print("job:", {"mode": mode, "model": MODEL, "name": NAME, "no_fla": bool(JOB.get("no_fla"))}, flush=True)
     setup()
     py = sys.executable
     common = ["--model", MODEL, "--bs", "2", "--grad_accum", "16", "--eval_bs", "4"]
     if mode == "smoke":
-        sh([py, "src/train_llm.py", "--name", "smoke_large", *common, "--max_steps", "30"])
+        sh([py, "src/train_llm.py", "--name", "smoke_large", *common, "--max_steps", "30"],
+           echo=["smoke test:", "prediction speed", "Error", "error:"])
     elif mode == "train":
         e1 = f"{NAME}_e1"
         sh([py, "src/train_llm.py", "--name", e1, *common, "--epochs", "1", "--lr", "1e-4", "--save_adapter"])
