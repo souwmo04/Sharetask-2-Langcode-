@@ -51,12 +51,13 @@ def main():
         tok.pad_token = tok.eos_token
     tok.padding_side = "right"
     bnb = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_use_double_quant=True,
-                             bnb_4bit_compute_dtype=DT)
+                             bnb_4bit_compute_dtype=DT,
+                             llm_int8_enable_fp32_cpu_offload=gemma4_cls.is_gemma4(args.model))
     model = AutoModelForSequenceClassification.from_pretrained(
         args.model, num_labels=2, quantization_config=bnb, dtype=DT,
-        id2label={0: "S", 1: "U"}, label2id={"S": 0, "U": 1}, device_map={"": 0})
+        id2label={0: "S", 1: "U"}, label2id={"S": 0, "U": 1}, device_map=gemma4_cls.device_map(args.model))
     model.config.pad_token_id = tok.pad_token_id
-    model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
+    model = gemma4_cls.prepare(model, args.model)
     model = PeftModel.from_pretrained(model, os.path.join(ROOT, args.adapter) if not os.path.isabs(args.adapter)
                                       else args.adapter)
     model.eval()
