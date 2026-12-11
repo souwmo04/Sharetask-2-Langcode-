@@ -482,3 +482,14 @@ Each step ends with: a dev score in `experiments/log.csv`, a decision on what to
 | + dec2 | 90.44 | 90.74 / 90.14 |
 - Qwen3.5 scaling (base / full pipeline): 0.8B 86.28 / 87.46, 2B 89.22 / 90.44, 4B 91.48 / 92.50.
 - The decoded views add about +1.0 at every size.
+
+### Dec 11: size study, Qwen3-8B-Base result (Kaggle T4, fp16)
+Taken from the Kaggle log (official scorer, dev @0.5). The run finished in 35,739 s (9.9 h) with a 7.5 GB peak, about 295 min per stage.
+| Run | dev J | R_U | R_S | same-recipe Qwen3-4B-Base |
+|---|---|---|---|---|
+| stage 1 (1 ep, lr 1e-4) s1_qwen3_8b_e1 | 88.18 | 94.62 | 93.56 | 87.98 |
+| stage 2 (+1 ep, lr 5e-5) s1_qwen3_8b | 89.94 | 95.48 | 94.46 | 89.60 |
+- Doubling Qwen3 from 4B to 8B gives only +0.20 / +0.34.
+- Qwen3.5-4B (91.48) beats Qwen3-8B (89.94) by 1.5, so the newer model family matters more than size.
+- This supports keeping a small model as the main system.
+- Halves, windows and decoded views are not measured yet: they need the output zip (837 MB) downloaded.
