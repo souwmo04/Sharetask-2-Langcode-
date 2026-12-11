@@ -493,3 +493,14 @@ Taken from the Kaggle log (official scorer, dev @0.5). The run finished in 35,73
 - Qwen3.5-4B (91.48) beats Qwen3-8B (89.94) by 1.5, so the newer model family matters more than size.
 - This supports keeping a small model as the main system.
 - Halves, windows and decoded views are not measured yet: they need the output zip (837 MB) downloaded.
+
+### Dec 11: G3 split-string decoder: negative
+The 5 ensemble members scored the joined-string view on the 172 dev prompts that use split assignments. Results on the 5-model average:
+| rule | dev | halves | errors on split prompts |
+|---|---|---|---|
+| original | 93.42 | 93.70 / 93.14 | 13/172 |
+| replace | 93.40 | 93.62 / 93.18 | 14 |
+| mean | 93.42 | 93.66 / 93.18 | 13 |
+| max | 93.38 | 93.66 / 93.10 | 15 |
+- The models already read split strings well: 13 of 172 are wrong, and joining the strings does not fix them.
+- Not used.
