@@ -518,3 +518,10 @@ The 5 ensemble members scored the joined-string view on the 172 dev prompts that
 - Recipe: the Qwen3 two-stage schedule, which can be split across sessions: stage1 at lr 1e-4, then stage2 at lr 5e-5 from the stage1 adapter.
 - The runner has new modes stage1 and stage2. kaggle_job.json is set to stage1 for s1_qwen35_9b.
 - Stage 1 started on Kaggle (notebook version #3), Dec 11 15:09. Expected about 7.5 h.
+
+### Dec 11: Gemma-4-E4B ensemble member (laptop)
+- transformers 5.5.1 has no Gemma 4 classification class. src/gemma4_cls.py adds the generic last-token head on Gemma4TextModel. The text-only copy is models/gemma-4-e4b-it-text (7.52B params; audio and vision dropped).
+- 2.8B of those params are the per-layer embedding table (5.6 GB bf16, which bitsandbytes does not quantize). It stays in CPU RAM and the lookup runs on the CPU.
+- Smoke tests: with accelerate offload, 9.1 GB peak and 10.5 s/batch (spills to shared memory). With the CPU lookup, **4.83 GB, 1.28 s/batch, ~107 min/epoch**, prediction 54.7 ms/prompt.
+- Full run gemma4_e4b_qlora_r16 started: 2 epochs, lr 1e-4, bs 4x8 (Gemma 3 recipe), then windows and decoded views.
+- The 15 GB download is in hf_cache/ (gitignored).
