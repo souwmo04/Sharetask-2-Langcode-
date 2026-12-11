@@ -517,3 +517,4 @@ The 5 ensemble members scored the joined-string view on the 172 dev prompts that
 - One stage (1 epoch plus dev/dev-test prediction) takes about 7.5 h, so it fits one 12 h session. Two stages need two sessions.
 - Recipe: the Qwen3 two-stage schedule, which can be split across sessions: stage1 at lr 1e-4, then stage2 at lr 5e-5 from the stage1 adapter.
 - The runner has new modes stage1 and stage2. kaggle_job.json is set to stage1 for s1_qwen35_9b.
+- Stage 1 started on Kaggle (notebook version #3), Dec 11 15:09. Expected about 7.5 h.
