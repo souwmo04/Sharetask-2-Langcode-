@@ -532,3 +532,9 @@ The 5 ensemble members scored the joined-string view on the 172 dev prompts that
 - Ensemble (dev, halves on id-sorted order with rng(0) perm): 5avg 93.42 (93.85/92.99); 5avg + g4 raw 93.24 (93.53/92.95); gemma3 swapped for g4 93.32 (93.49/93.15). Not used.
 - window_predict failed for Gemma 4 (PeftModel.from_pretrained re-dispatch: "offload the whole model to the disk"); not fixed since the base score is far below.
 - Likely causes not tested: KV-shared layers (num_kv_shared_layers 18) with use_cache=False under gradient checkpointing, final_logit_softcapping, or the instruction-tuned checkpoint. Dropped as a member.
+
+## Phi-4-mini member (Dec 12, measured): negative
+- `phi4mini_qlora_r16` (microsoft/Phi-4-mini-instruct, 3.8B, MIT; same recipe: QLoRA r16, 2 epochs, lr 1e-4, bs 4x8, 512 head+tail). Smoke: 5.6 GB, ~90 min/epoch, 142 ms/prompt.
+- Dev J@0.5: epoch 1 82.24 (R_U 94.60, R_S 87.64), epoch 2 **84.54** (93.62 / 90.92); winstack 84.76; +dec2 **85.66** (halves 85.62 / 85.71). Far below Qwen3.5-4B / Gemma-3-4B (~91-92.5 with the same pipeline).
+- Ensemble (dev, halves): 5avg 93.42 (93.85/92.99); + Phi as 6th 93.18 (93.49/92.87); Phi in place of Qwen3-4B 93.04 (93.49/92.59). Not used.
+- Reading: a new family alone does not help when the member is ~6 points weaker; members must be near 91+ to add to the average.
