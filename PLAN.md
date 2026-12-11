@@ -504,3 +504,9 @@ The 5 ensemble members scored the joined-string view on the 172 dev prompts that
 | max | 93.38 | 93.66 / 93.10 | 15 |
 - The models already read split strings well: 13 of 172 are wrong, and joining the strings does not fix them.
 - Not used.
+
+### Dec 11: Qwen3-8B outputs downloaded (local check)
+- s1_qwen3_8b_e1: 88.18, halves 88.40 / 87.97. s1_qwen3_8b: 89.94, halves 90.11 / 89.77.
+- Same-recipe Qwen3-4B-Base (qwen3_4b_qlora_r16_ep2): 89.60, halves 89.89 / 89.31.
+- Ensemble with the raw 8B (no windows or decoded views): adding it to the 5-model average gives 93.38 (halves 93.34 / 93.42). Replacing Qwen3-4B with it gives 93.32. The best stays 93.42. Not used.
+- Zip kept in kaggle_runs/dl (gitignored). Adapters are in models/s1_qwen3_8b*.
