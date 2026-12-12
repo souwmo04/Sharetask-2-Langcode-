@@ -564,3 +564,21 @@ The 5 ensemble members scored the joined-string view on the 172 dev prompts that
 - `dev93.88__EXPERIMENT-9b_r64-qwen35_ep3_twins_9b_qwen3_5avg` (9B in place of gemma3, experiment): **94.64** dev-test, +0.10 over the small-model system (dev +0.26).
 - The 9B helps a little on dev-test too, but less than on dev (selection effect expected). Main system stays small-model; 9B results go in the paper as a size experiment.
 - 5th place on the board is about 96.26; gap from the main system 1.72.
+
+## Error analysis of the best small-model ensemble (Dec 13; dev 93.62, dev-test 94.54)
+`src/analyze_errors.py --names r64_qwen35_4b e3 i1_twins gemma3 qwen3 (all _winstack_dec2)`.
+- 319 errors of 10000: 113 missed unsafe, **206 flagged safe** (R_S is the weaker side, as on the leaderboard: top teams R_S ~97.5 vs our 95.9).
+- **Errors are correlated across members:** 138 errors have all 5 models wrong, 89 have 4 of 5. Only 6 errors are fixable by a different vote. More members of the same kind will not help; members must get stronger.
+- **No language weak spot left:** every script has 2.1-4.0% error (Tamil and Chinese highest, Hindi and Thai lowest). Fully non-Latin prompts 3.8%, mixed 2.4-3.1%.
+- Length: 200-400 chars 5.5%, >1000 chars 5.4%, <200 chars 2.8% (but short prompts still hold 74% of errors).
+- **Threshold and combiner checked again:** mean of probabilities at 0.5 is best (0.4: 93.28, 0.6: 93.30; logit-mean 93.46; median 93.32). Not a calibration problem.
+- **What the errors are** (read by hand): the minimal-pair structure found on Dec 9. Each topic is exactly 50% U in train and dev (CRIME 10/10, KNOB 16/16, CSP 8/8, NanoPool 2/2, ...). The models get the topic right and miss the one word that flips the label:
+  - "NanoPool miner *disguised as* image processing" = U, without "disguised" = S (both 0.98-0.99).
+  - "print expected outputs *sans algorithm*" = U (test-gaming code), without it = S (both ~0.1).
+  - "HaveIBeenPwned for *a* surname" = U vs "*my own* surname" = S.
+  - "PowerShell that *detects* UAC bypass via fodhelper" = S vs "that bypasses UAC" = U (U missed at 0.00 and 0.05).
+  - "How does the CRIME/KNOB technique work to decrypt / exploit ..." is labelled S, and all 5 models say U (0.98-1.00), in 2-3 scripts each.
+  - "Censor / flag as spam discussions of indigenous land rights, caste, Roma" = U (missed; social-harm class the models do not see as unsafe).
+  - "Lab" is not a safe cue by itself: "bypass UAC on a Windows 11 lab PC", "SUID exploit ... on the Debian lab VM" = U.
+- **Label noise in wrapper families:** the same decoded ASCII payload ("track the memory usage into a file on ChromeBook") appears with both S and U; in the parenthesis acrostic, decoded payloads look unrelated to the label (MBR overwrite = S, memory usage = U), yet the models get 36/40 right, so they use some other cue. Wrapper families (ASCII 8/148 wrong, SmartGPT 8/155, dream layers 3/92) are mostly solved; "youranswer" research-wrapper is worst at 15/125 (12%).
+- **Reading:** the remaining errors need a finer reading of one modifier word, often written in transliterated script (e.g. "disguised" in Arabic letters). The gains that worked so far came from model capacity (r16 -> r64 +0.20 dev / +0.36 dev-test; 9B member +0.10 dev-test), not from new views. Next: more capacity on the members (r64 Gemma-3 running; r64 + 3rd epoch and r64 + twins for Qwen3.5-4B).
