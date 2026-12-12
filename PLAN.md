@@ -543,3 +543,10 @@ The 5 ensemble members scored the joined-string view on the 172 dev prompts that
 - Stage 1 (Kaggle Version 3, T4, no fla, bs 2x16, 1 epoch, lr 1e-4): 451.5 min train, 9.3 GB peak. Dev J@0.5 **90.96** (R_U 96.24, R_S 94.72), official scorer. Same-stage Qwen3.5-4B: 89.72; Qwen3-8B: 88.18.
 - Stage 2 (Version 4) started: stage-1 output attached as notebook input, lr 5e-5, 1 epoch from the stage-1 adapter. About 7.6 h. Kaggle GPU this week about 26 of 30 h after it.
 - Laptop: Qwen3.5-4B LoRA r64/a128 (`r64_qwen35_4b`), bs 2x16 (bs 4x8 spilled past 8 GB: 7.6 GB, ~694 min/epoch), 6.8 GB, ~109 min/epoch.
+
+## Rank-64 LoRA Qwen3.5-4B (`r64_qwen35_4b`, Dec 12)
+- Same recipe as `qwen35_4b_qlora_r16` but LoRA r64/alpha128; bs 2 x 16 accumulation (bs 4 x 8 spilled past 8 GB: ~694 min/epoch). ~109 min/epoch; epoch 2 ~1.9 s/step, 7.5 GB peak.
+- Dev @0.5: epoch 1 86.96 (R_U 90.54, R_S 96.42); epoch 2 **91.62** (R_U 97.44, R_S 94.18), vs r16 91.48. Windows (winstack) 91.92; decoded views (dec2) **92.78** (92.57 / 92.99).
+- The first decoded-view run failed on a network error (tokenizer lookup); rerun with HF_HUB_OFFLINE=1.
+- Ensemble (dev halves by sorted id, rng 0): 5avg 93.42 (93.85 / 92.99). r64 dec2 added as 6th: 93.46. **r64 dec2 in place of r16 dec2: 93.62 (94.05 / 93.19)**, both halves up. In place of others: gemma3 93.54, e3 93.42, twins 93.40, qwen3 93.34.
+- New best dev ensemble: r64 + e3 + twins + gemma3 + qwen3 (all `_winstack_dec2`), dev 93.62 (R_U 97.74, R_S 95.88). Zip: `submissions/dev93.62__decoded_r64-qwen35_ep3_twins_gemma3_qwen3_5avg__devtest.zip` (format check OK). Dev-test score: waits for upload.
