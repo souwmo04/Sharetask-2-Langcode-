@@ -115,10 +115,17 @@ def main():
             "--init_adapter", f"models/{e1}", "--save_adapter"])
         pack("train", [f"preds/{e1}", f"models/{e1}", f"preds/{NAME}", f"models/{NAME}", "experiments/log.csv"])
     elif mode == "post":
-        found = glob.glob(f"/kaggle/input/**/{NAME}_train.zip", recursive=True)
-        if not found:
-            sys.exit(f"attach the output of the 'train' run: {NAME}_train.zip not found under /kaggle/input")
-        sh(["unzip", "-qo", found[0], "-d", REPO])
+        found = [f for f in glob.glob(f"/kaggle/input/**/{NAME}_train.zip", recursive=True) if os.path.isfile(f)]
+        if found:
+            sh(["unzip", "-qo", found[0], "-d", REPO])
+        else:   # Kaggle may have unpacked the zip when attaching it
+            cfg = glob.glob(f"/kaggle/input/**/models/{NAME}/adapter_config.json", recursive=True)
+            if not cfg:
+                sys.exit(f"attach the output of the 'train' run: {NAME}_train.zip not found under /kaggle/input")
+            root = os.path.dirname(os.path.dirname(os.path.dirname(cfg[0])))
+            for sub in (f"models/{NAME}", f"preds/{NAME}"):
+                shutil.copytree(os.path.join(root, sub), os.path.join(REPO, sub), dirs_exist_ok=True)
+            print("results: trained adapter from", root)
         a = ["--run", NAME, "--model", MODEL, "--adapter", f"models/{NAME}", "--eval_bs", "4"]
         sh([py, "src/window_predict.py", *a])
         sh([py, "src/window_stack.py", "--run", NAME])
