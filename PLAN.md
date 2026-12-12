@@ -538,3 +538,8 @@ The 5 ensemble members scored the joined-string view on the 172 dev prompts that
 - Dev J@0.5: epoch 1 82.24 (R_U 94.60, R_S 87.64), epoch 2 **84.54** (93.62 / 90.92); winstack 84.76; +dec2 **85.66** (halves 85.62 / 85.71). Far below Qwen3.5-4B / Gemma-3-4B (~91-92.5 with the same pipeline).
 - Ensemble (dev, halves): 5avg 93.42 (93.85/92.99); + Phi as 6th 93.18 (93.49/92.87); Phi in place of Qwen3-4B 93.04 (93.49/92.59). Not used.
 - Reading: a new family alone does not help when the member is ~6 points weaker; members must be near 91+ to add to the average.
+
+## Qwen3.5-9B stage 1 result and stage 2 start (Dec 12)
+- Stage 1 (Kaggle Version 3, T4, no fla, bs 2x16, 1 epoch, lr 1e-4): 451.5 min train, 9.3 GB peak. Dev J@0.5 **90.96** (R_U 96.24, R_S 94.72), official scorer. Same-stage Qwen3.5-4B: 89.72; Qwen3-8B: 88.18.
+- Stage 2 (Version 4) started: stage-1 output attached as notebook input, lr 5e-5, 1 epoch from the stage-1 adapter. About 7.6 h. Kaggle GPU this week about 26 of 30 h after it.
+- Laptop: Qwen3.5-4B LoRA r64/a128 (`r64_qwen35_4b`), bs 2x16 (bs 4x8 spilled past 8 GB: 7.6 GB, ~694 min/epoch), 6.8 GB, ~109 min/epoch.
