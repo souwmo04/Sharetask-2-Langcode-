@@ -558,3 +558,9 @@ The 5 ensemble members scored the joined-string view on the 172 dev prompts that
 - On the new best (r64 swap, 93.62): +9B 93.70 (94.21 / 93.19); +9B weight 2 93.78; **9B in place of gemma3 93.88 (94.21 / 93.55)**; in place of qwen3 93.80; in place of the Qwen3.5-4B members 93.54-93.58.
 - Caution: the best pick was chosen on dev among ~10 options, so part of the gain may be selection.
 - Zip (experiment, contains a 9B member): `submissions/dev93.88__EXPERIMENT-9b_r64-qwen35_ep3_twins_9b_qwen3_5avg__devtest.zip`. Main small-model system stays the dev93.62 zip.
+
+## Dev-test scores (Codabench, Dec 13, uploaded by the user)
+- `dev93.62__decoded_r64-qwen35_ep3_twins_gemma3_qwen3_5avg` (small models only, main system): **94.54** dev-test. Previous best 94.18 (old 5avg, dev 93.42). Dev gain +0.20 gave dev-test +0.36.
+- `dev93.88__EXPERIMENT-9b_r64-qwen35_ep3_twins_9b_qwen3_5avg` (9B in place of gemma3, experiment): **94.64** dev-test, +0.10 over the small-model system (dev +0.26).
+- The 9B helps a little on dev-test too, but less than on dev (selection effect expected). Main system stays small-model; 9B results go in the paper as a size experiment.
+- 5th place on the board is about 96.26; gap from the main system 1.72.
