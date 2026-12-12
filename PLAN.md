@@ -550,3 +550,11 @@ The 5 ensemble members scored the joined-string view on the 172 dev prompts that
 - The first decoded-view run failed on a network error (tokenizer lookup); rerun with HF_HUB_OFFLINE=1.
 - Ensemble (dev halves by sorted id, rng 0): 5avg 93.42 (93.85 / 92.99). r64 dec2 added as 6th: 93.46. **r64 dec2 in place of r16 dec2: 93.62 (94.05 / 93.19)**, both halves up. In place of others: gemma3 93.54, e3 93.42, twins 93.40, qwen3 93.34.
 - New best dev ensemble: r64 + e3 + twins + gemma3 + qwen3 (all `_winstack_dec2`), dev 93.62 (R_U 97.74, R_S 95.88). Zip: `submissions/dev93.62__decoded_r64-qwen35_ep3_twins_gemma3_qwen3_5avg__devtest.zip` (format check OK). Dev-test score: waits for upload.
+
+## Qwen3.5-9B stage 2 (Kaggle Version 4, Dec 12) - experiment only (large model)
+- Stage 2 (1 more epoch, lr 5e-5, from the stage-1 adapter): 26,000 s run, 429 min train, 9.3 GB peak. Dev @0.5 **92.06** (R_U 96.46, R_S 95.60; halves 92.44 / 91.68). Stage 1 was 90.96. Best single model before window/decoded views (r64 4B base 91.62, r16 4B base 91.48).
+- No window or decoded views yet (would need a Kaggle `post` run).
+- Ensemble on old 5avg (93.42): +9B 93.60; 9B e1 adds nothing (93.36).
+- On the new best (r64 swap, 93.62): +9B 93.70 (94.21 / 93.19); +9B weight 2 93.78; **9B in place of gemma3 93.88 (94.21 / 93.55)**; in place of qwen3 93.80; in place of the Qwen3.5-4B members 93.54-93.58.
+- Caution: the best pick was chosen on dev among ~10 options, so part of the gain may be selection.
+- Zip (experiment, contains a 9B member): `submissions/dev93.88__EXPERIMENT-9b_r64-qwen35_ep3_twins_9b_qwen3_5avg__devtest.zip`. Main small-model system stays the dev93.62 zip.
