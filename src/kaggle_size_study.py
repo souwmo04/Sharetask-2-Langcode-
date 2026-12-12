@@ -100,9 +100,17 @@ def main():
     elif mode == "stage2":   # needs the stage1 run's output attached as input
         e1 = f"{NAME}_e1"
         found = glob.glob(f"/kaggle/input/**/{NAME}_stage1.zip", recursive=True)
-        if not found:
-            sys.exit(f"attach the output of the 'stage1' run: {NAME}_stage1.zip not found under /kaggle/input")
-        sh(["unzip", "-qo", found[0], "-d", REPO])
+        if found:
+            sh(["unzip", "-qo", found[0], "-d", REPO])
+        else:   # Kaggle may have unpacked the zip when attaching it
+            cfg = glob.glob(f"/kaggle/input/**/models/{e1}/adapter_config.json", recursive=True)
+            if not cfg:
+                sys.exit(f"attach the output of the 'stage1' run: {NAME}_stage1.zip not found under /kaggle/input")
+            root = os.path.dirname(os.path.dirname(os.path.dirname(cfg[0])))
+            for sub in (f"models/{e1}", f"preds/{e1}"):
+                if os.path.isdir(os.path.join(root, sub)):
+                    shutil.copytree(os.path.join(root, sub), os.path.join(REPO, sub), dirs_exist_ok=True)
+            print("results: stage1 adapter from", root)
         sh([py, "src/train_llm.py", "--name", NAME, *common, "--epochs", "1", "--lr", "5e-5",
             "--init_adapter", f"models/{e1}", "--save_adapter"])
         pack("train", [f"preds/{e1}", f"models/{e1}", f"preds/{NAME}", f"models/{NAME}", "experiments/log.csv"])
