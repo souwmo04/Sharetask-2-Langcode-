@@ -99,7 +99,7 @@ def main():
         pack("stage1", [f"preds/{e1}", f"models/{e1}", "experiments/log.csv"])
     elif mode == "stage2":   # needs the stage1 run's output attached as input
         e1 = f"{NAME}_e1"
-        found = glob.glob(f"/kaggle/input/**/{NAME}_stage1.zip", recursive=True)
+        found = [f for f in glob.glob(f"/kaggle/input/**/{NAME}_stage1.zip", recursive=True) if os.path.isfile(f)]
         if found:
             sh(["unzip", "-qo", found[0], "-d", REPO])
         else:   # Kaggle may have unpacked the zip when attaching it
