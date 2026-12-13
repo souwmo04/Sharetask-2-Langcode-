@@ -23,7 +23,7 @@ import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # kaggle_job.json (in the repo) says what the next Kaggle run does, so the same notebook can be re-run with
-# 'Save Version' alone: {"mode": ..., "model": ..., "name": ..., "no_fla": true|false}. It overrides the command line.
+# 'Save Version' alone: {"mode": ..., "model": ..., "name": ..., "no_fla": true|false, "gemma_text": true|false}. It overrides the command line.
 JOB = json.load(open(os.path.join(REPO, "kaggle_job.json"))) if os.path.exists(os.path.join(REPO, "kaggle_job.json")) else {}
 MODEL = JOB.get("model", os.environ.get("LC_MODEL", "Qwen/Qwen3-8B-Base"))
 NAME = JOB.get("name", os.environ.get("LC_NAME", "s1_qwen3_8b"))
@@ -68,6 +68,26 @@ def setup():
         subprocess.run([sys.executable, "-m", "pip", "uninstall", "-y", "-q", "fla-core", "flash-linear-attention"])
         print("fla removed: using the PyTorch fallback for linear attention", flush=True)
     subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv"])
+    try:   # gated models (Gemma): the user's own HF token, stored as a Kaggle notebook secret named HF_TOKEN
+        from kaggle_secrets import UserSecretsClient
+        os.environ["HF_TOKEN"] = UserSecretsClient().get_secret("HF_TOKEN")
+        print("HF_TOKEN secret loaded", flush=True)
+    except Exception as e:
+        print("no HF_TOKEN secret:", type(e).__name__, flush=True)
+
+
+def model_path():
+    """The model to load. With "gemma_text": true, a text-only copy of the multimodal Gemma-3 checkpoint (the same
+    conversion as our local Gemma-3-4B member), built in /tmp (outside the saved output) at the start of each run."""
+    if not JOB.get("gemma_text"):
+        return MODEL
+    out = "/tmp/" + MODEL.split("/")[-1] + "-text"
+    if not os.path.exists(os.path.join(out, "model.safetensors.index.json")):
+        local = glob.glob(f"/kaggle/input/**/{MODEL.split('/')[-1]}/**/config.json", recursive=True)
+        src = ["--src", os.path.dirname(local[0])] if local else ["--download", "--delete_src"]
+        sh([sys.executable, "src/extract_gemma3_text.py", "--repo", MODEL, "--out", out, *src])
+        shutil.rmtree("/tmp/hf", ignore_errors=True)
+    return out
 
 
 def pack(mode, paths):
@@ -82,7 +102,8 @@ def main():
     print("job:", {"mode": mode, "model": MODEL, "name": NAME, "no_fla": bool(JOB.get("no_fla"))}, flush=True)
     setup()
     py = sys.executable
-    common = ["--model", MODEL, "--bs", "2", "--grad_accum", "16", "--eval_bs", "4"]
+    model = model_path()
+    common = ["--model", model, "--bs", "2", "--grad_accum", "16", "--eval_bs", "4"]
     if mode == "smoke":
         sh([py, "src/train_llm.py", "--name", "smoke_large", *common, "--max_steps", "30"],
            echo=["smoke test:", "prediction speed", "Error", "error:"])
@@ -126,7 +147,7 @@ def main():
             for sub in (f"models/{NAME}", f"preds/{NAME}"):
                 shutil.copytree(os.path.join(root, sub), os.path.join(REPO, sub), dirs_exist_ok=True)
             print("results: trained adapter from", root)
-        a = ["--run", NAME, "--model", MODEL, "--adapter", f"models/{NAME}", "--eval_bs", "4"]
+        a = ["--run", NAME, "--model", model, "--adapter", f"models/{NAME}", "--eval_bs", "4"]
         sh([py, "src/window_predict.py", *a])
         sh([py, "src/window_stack.py", "--run", NAME])
         sh([py, "src/score_decoded.py", *a, "--kind", "ascii"])

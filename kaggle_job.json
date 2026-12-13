@@ -1,1 +1,1 @@
-{"mode": "post", "model": "Qwen/Qwen3.5-9B", "name": "s1_qwen35_9b", "no_fla": true}
+{"mode": "smoke", "model": "google/gemma-3-12b-it", "name": "g12_gemma3_12b", "gemma_text": true}
