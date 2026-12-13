@@ -595,3 +595,11 @@ The 5 ensemble members scored the joined-string view on the 172 dev prompts that
 - `r64_gemma3_4b_ep2` (1 epoch from the r64 epoch-1 adapter, lr 5e-5; the original epoch 2 scored 90.96 but was lost in the restart): dev **90.82** (R_U 95.34, R_S 95.48); winstack 91.16; dec2 **92.08** (92.25 / 91.92), vs 91.76 for r16 Gemma-3 dec2 (+0.32 alone).
 - Ensemble (best small 93.62, 94.05 / 93.19): Gemma r64 in place of Gemma r16 93.62 (94.09 / 93.15); +Gemma r64 as 6th 93.48; r64e3 in place of r64 93.56, of e3 93.46, of twins 93.56, as 6th 93.62; both swaps (r64e3 for e3, Gemma r64 for Gemma) 93.66 (93.77 / 93.55, one half down). Nothing clears noise; **no new zip**.
 - Reading: the 4B-size small-model ensemble has levelled off at ~93.6 dev. Stronger members of the same families (+0.3 alone) no longer move the average; the only member that still adds is the 9B (93.88; dev-test 94.64).
+
+## Layer probes (idea L, Dec 13-14) - research-driven, measured
+- Motivation: 2025-26 work (e.g. arXiv 2604.18519; USENIX Sec 2026 "model cognition") finds harmful/benign prompts most separable in middle-late layers, while our heads read only the last layer.
+- `src/layer_states.py` saves the last-token state of all 33 layers of `r64_qwen35_4b` (dev, dev-test); `src/layer_probe.py` fits a logistic probe per layer on dev, scored 5-fold out-of-fold (same protocol as window_stack).
+- Probe alone: early layers useless (layer 1: 27.6), rising to 91.1-91.8 from layer 20 on (model output 91.62). Probe averaged with the model: +0.3 to +0.7 for every layer 20-32 (layer 30: **92.30**, halves 91.82 / 92.79; C 0.003-0.03 and multi-layer mixes give 91.9-92.3).
+- Fixed rule (no per-layer pick): mean of probes on layers 20-32, C 0.01 -> `preds/r64_qwen35_4b_lp20-32`. With the dec2 member: 92.78 -> **92.96** (93.01 / 92.91).
+- **Ensemble: no gain.** r64 member replaced by dec2+probe 93.50; probe as 6th member 93.64 (vs 93.62). The probe's extra signal overlaps what the other members already give. Not used.
+- Gemma-3-12B smoke on Kaggle (Version 6): fp16 fine, 10.8 GB peak, 1.57 s/batch (~262 min/epoch), 194 ms/prompt. Stage 1 started (Version 7).

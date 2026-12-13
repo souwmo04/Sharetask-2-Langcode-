@@ -23,3 +23,6 @@ kaggle_runs/
 
 # Hugging Face cache for models that do not fit on D
 hf_cache/
+
+# per-layer hidden states (large)
+hidden/

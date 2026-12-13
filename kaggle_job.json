@@ -1,1 +1,1 @@
-{"mode": "smoke", "model": "google/gemma-3-12b-it", "name": "g12_gemma3_12b", "gemma_text": true}
+{"mode": "stage1", "model": "google/gemma-3-12b-it", "name": "g12_gemma3_12b", "gemma_text": true}
