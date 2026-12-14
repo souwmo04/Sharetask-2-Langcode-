@@ -1,1 +1,1 @@
-{"mode": "stage2", "model": "google/gemma-3-12b-it", "name": "g12_gemma3_12b", "gemma_text": true}
+{"mode": "trdev", "model": "Qwen/Qwen3-4B-Base", "name": "trdev_qwen3_4b"}

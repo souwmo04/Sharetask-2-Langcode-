@@ -154,8 +154,30 @@ def main():
         sh([py, "src/score_decoded.py", *a, "--kind", "g2"])
         sh([py, "src/make_decoded_run.py", "--win_run", f"{NAME}_winstack", "--base_run", NAME])
         pack("post", [f"preds/{NAME}", f"preds/{NAME}_winstack", f"preds/{NAME}_winstack_dec2"])
+    elif mode == "trdev":
+        # the 'train' schedule (1 epoch lr 1e-4, then 1 epoch lr 5e-5) on train+dev, then the dev-test views that
+        # need the GPU (windows, decoded scores); the combiner is fitted later on the laptop (CPU) from the
+        # train-only twin of this member (dev predictions do not exist for a model trained on dev)
+        import time
+        t0, e1 = time.time(), f"{NAME}_e1"
+        td = ["--train_on", "train+dev", "--save_adapter"]
+        sh([py, "src/train_llm.py", "--name", e1, *common, "--epochs", "1", "--lr", "1e-4", *td])
+        pack("stage1", [f"preds/{e1}", f"models/{e1}", "experiments/log.csv"])
+        sh([py, "src/train_llm.py", "--name", NAME, *common, "--epochs", "1", "--lr", "5e-5", "--seed", "43",
+            "--init_adapter", f"models/{e1}", *td])
+        pack("train", [f"preds/{NAME}", f"models/{NAME}", "experiments/log.csv"])
+        h = (time.time() - t0) / 3600
+        print(f"results: training took {h:.1f} h", flush=True)
+        if h < 9.5:   # Kaggle stops a session at 12 h
+            a = ["--run", NAME, "--model", model, "--adapter", f"models/{NAME}", "--eval_bs", "4", "--splits", "devtest"]
+            sh([py, "src/window_predict.py", *a])
+            sh([py, "src/score_decoded.py", *a, "--kind", "ascii"])
+            sh([py, "src/score_decoded.py", *a, "--kind", "g2"])
+            pack("post", [f"preds/{NAME}"])
+        else:
+            print("results: no time left for the dev-test views: run them in a 'post' session", flush=True)
     else:
-        sys.exit("mode: smoke | train | stage1 | stage2 | post")
+        sys.exit("mode: smoke | train | stage1 | stage2 | post | trdev")
     # keep the competition data out of the notebook's saved output (only the zip is needed)
     shutil.rmtree(os.path.join(REPO, "data", "raw"), ignore_errors=True)
     shutil.rmtree(os.path.join(REPO, "scorer"), ignore_errors=True)

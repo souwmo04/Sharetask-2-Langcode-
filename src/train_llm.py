@@ -280,6 +280,9 @@ def main():
                     model.save_pretrained(os.path.join(os.path.dirname(PREDS), "models", args.name))
         else:
             print(f"epoch {ep}: loss {rec['train_loss']}", flush=True)
+            if args.save_adapter and ep < args.epochs:
+                # keep each finished epoch, so a crash or slowdown does not lose it
+                model.save_pretrained(os.path.join(os.path.dirname(PREDS), "models", f"{args.name}_e{ep}"))
         history.append(rec)
 
     if args.train_on == "train+dev":
