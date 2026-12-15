@@ -603,3 +603,10 @@ The 5 ensemble members scored the joined-string view on the 172 dev prompts that
 - Fixed rule (no per-layer pick): mean of probes on layers 20-32, C 0.01 -> `preds/r64_qwen35_4b_lp20-32`. With the dec2 member: 92.78 -> **92.96** (93.01 / 92.91).
 - **Ensemble: no gain.** r64 member replaced by dec2+probe 93.50; probe as 6th member 93.64 (vs 93.62). The probe's extra signal overlaps what the other members already give. Not used.
 - Gemma-3-12B smoke on Kaggle (Version 6): fp16 fine, 10.8 GB peak, 1.57 s/batch (~262 min/epoch), 194 ms/prompt. Stage 1 started (Version 7).
+
+## Train+dev member (Dec 15)
+- Kaggle V9: Qwen3-4B-Base, same 2-stage schedule as qwen3_4b_qlora_r16_ep2, trained on train+dev (29,940), 9 h 7 min on T4.
+  Dev-test views made on Kaggle; window combiner fitted on CPU from the train-only twin's dev windows.
+- Swapped into the best small ensemble (r64 Qwen3.5 + ep3 + twins + Gemma-3-4B + this): 27 of 10,000 dev-test labels changed.
+- **Codabench dev-test: 94.76** (was 94.54 with the train-only Qwen3-4B; best so far, small models only).
+- Next: retrain the other members on train+dev (Qwen3.5-4B ones on the laptop when the GPU is free, Gemma-3-4B on Kaggle).
