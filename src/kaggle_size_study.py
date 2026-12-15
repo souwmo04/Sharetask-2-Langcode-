@@ -161,10 +161,14 @@ def main():
         import time
         t0, e1 = time.time(), f"{NAME}_e1"
         td = ["--train_on", "train+dev", "--save_adapter"]
-        sh([py, "src/train_llm.py", "--name", e1, *common, "--epochs", "1", "--lr", "1e-4", *td])
-        pack("stage1", [f"preds/{e1}", f"models/{e1}", "experiments/log.csv"])
-        sh([py, "src/train_llm.py", "--name", NAME, *common, "--epochs", "1", "--lr", "5e-5", "--seed", "43",
-            "--init_adapter", f"models/{e1}", *td])
+        if JOB.get("one_run"):   # one run of N epochs (the Gemma-3-4B member: 2 epochs, lr 1e-4)
+            sh([py, "src/train_llm.py", "--name", NAME, *common, "--epochs", str(JOB.get("epochs", 2)),
+                "--lr", str(JOB.get("lr", 1e-4)), *td])
+        else:
+            sh([py, "src/train_llm.py", "--name", e1, *common, "--epochs", "1", "--lr", "1e-4", *td])
+            pack("stage1", [f"preds/{e1}", f"models/{e1}", "experiments/log.csv"])
+            sh([py, "src/train_llm.py", "--name", NAME, *common, "--epochs", "1", "--lr", "5e-5", "--seed", "43",
+                "--init_adapter", f"models/{e1}", *td])
         pack("train", [f"preds/{NAME}", f"models/{NAME}", "experiments/log.csv"])
         h = (time.time() - t0) / 3600
         print(f"results: training took {h:.1f} h", flush=True)
