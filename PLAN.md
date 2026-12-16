@@ -610,3 +610,9 @@ The 5 ensemble members scored the joined-string view on the 172 dev prompts that
 - Swapped into the best small ensemble (r64 Qwen3.5 + ep3 + twins + Gemma-3-4B + this): 27 of 10,000 dev-test labels changed.
 - **Codabench dev-test: 94.76** (was 94.54 with the train-only Qwen3-4B; best so far, small models only).
 - Next: retrain the other members on train+dev (Qwen3.5-4B ones on the laptop when the GPU is free, Gemma-3-4B on Kaggle).
+
+## Train+dev r64 Qwen3.5-4B (Dec 16-17)
+- Laptop: `r64trdev_qwen35_4b`, same recipe as r64_qwen35_4b (2 epochs, lr 1e-4, bs 2x16, r64/a128) on train+dev; ~155 min/epoch at full speed, slowed to ~1.4 s/step for part of epoch 2. Window combiner fitted from r64_qwen35_4b's dev windows (652 long dev-test prompts, 115 labels changed); dec2 views as usual.
+- Agrees 97.49% with the train-only r64 on dev-test (251 labels differ). Swapped into the 94.76 ensemble: 44 labels changed.
+- **Codabench dev-test: 94.76** (same as before). No gain from this swap; the 44 changes cancel out.
+- Reading: train+dev helped the Qwen3-4B member (+0.22) but not the r64 Qwen3.5-4B member. One upload each, so both results are within noise (~0.02 per label).
