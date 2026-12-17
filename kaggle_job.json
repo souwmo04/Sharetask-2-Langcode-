@@ -1,1 +1,1 @@
-{"mode": "trdev", "model": "google/gemma-3-4b-it", "name": "trdev_gemma3_4b", "gemma_text": true, "one_run": true, "epochs": 2, "lr": 1e-4}
+{"mode": "trdev", "model": "Qwen/Qwen3-4B-Base", "name": "trdev_qwen3_4b_s7", "seed": 7}
