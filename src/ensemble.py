@@ -50,7 +50,10 @@ def main():
         assert (u.id.values == unls[0].id.values).all(), f"{args.split} ids differ between runs"
     p = sum(wi * u.p_u.values for wi, u in zip(w, unls))
     tag = "" if args.weights is None else "__w" + "-".join(f"{v:g}" for v in args.weights)
-    zp = os.path.join(SUBS, f"ens__{'+'.join(args.names)}{tag}__{args.split}.zip")
+    stem = "+".join(args.names)
+    if len(stem) > 150:   # Windows paths stop at 260 characters
+        stem = f"{len(args.names)}models_" + "+".join(n.replace("_winstack_dec2", "")[:12] for n in args.names)
+    zp = os.path.join(SUBS, f"ens__{stem}{tag}__{args.split}.zip")
     print(write_submission(unls[0].id.values, (p >= args.thr).astype(int), zp, os.path.join(RAW, f"{args.split}.csv")))
     print("zip:", zp)
 
