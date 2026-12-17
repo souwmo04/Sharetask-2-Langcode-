@@ -616,3 +616,9 @@ The 5 ensemble members scored the joined-string view on the 172 dev prompts that
 - Agrees 97.49% with the train-only r64 on dev-test (251 labels differ). Swapped into the 94.76 ensemble: 44 labels changed.
 - **Codabench dev-test: 94.76** (same as before). No gain from this swap; the 44 changes cancel out.
 - Reading: train+dev helped the Qwen3-4B member (+0.22) but not the r64 Qwen3.5-4B member. One upload each, so both results are within noise (~0.02 per label).
+
+## Train+dev Gemma-3-4B (Dec 17)
+- Laptop: `trdev_gemma3_4b`, same recipe as gemma3_4b_qlora_r16 (r16, 2 epochs, lr 1e-4, bs 4x8) on train+dev; ~115-205 min/epoch. Window combiner fitted from gemma3_4b_qlora_r16's dev windows (650 long prompts, 54 labels changed); dec2 views.
+- Agrees 97.73% with the train-only Gemma on dev-test (227 differ). Swapped into the 94.76 ensemble (train-only r64 kept): 37 labels changed.
+- **Codabench dev-test: 94.66** (-0.10, about 5 labels net). Not used.
+- Reading: train+dev swaps so far +0.22 (Qwen3-4B), 0.00 (r64 Qwen3.5), -0.10 (Gemma). All within a few labels; retraining members on train+dev is not a reliable gain. Best stays 94.76.
