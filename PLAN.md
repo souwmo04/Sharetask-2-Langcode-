@@ -629,3 +629,8 @@ The 5 ensemble members scored the joined-string view on the 172 dev prompts that
 - All subsets of the 5 train-only members scored on dev (5-fold-free plain mean, threshold 0.5): best 1 model 92.80 (twins), 2 models 93.66 (r64 + e3 ep3), 3 models 93.66, 5 models 93.62. On dev the gain stops at 2.
 - Dev-test (Codabench) tells a different story: 2-model r64 + e3 ep3 **94.42**; 5-model train-only 94.54; 5-model with train+dev Qwen3-4B 94.76; 7-model (both versions of r64 and Gemma) **94.84**. More members keep helping on dev-test, by about 0.1 per step.
 - Reading: the 2-model pick was the best of 10 pairs on dev, so its dev score was optimistic; dev-test is the fair check. Main system stays the 7-model average; the paper reports the curve with prediction cost per member.
+
+## Train+dev e3 ep3 Qwen3.5-4B, 8-model average (Dec 17)
+- Laptop: `trdev_qwen35_4b_r16` (2 epochs, lr 1e-4, r16, bs 4x8, train+dev) then `trdev_e3_qwen35_4b` (+1 epoch, lr 5e-5), the e3 recipe; window combiner from e3_qwen35_4b_ep3's dev windows (61 labels changed); dec2 views. Agrees 97.48% with the train-only e3 (252 differ).
+- 8-model average (train-only and train+dev versions of r64, e3 ep3 and Gemma-3-4B, plus twins and train+dev Qwen3-4B): 25 labels changed vs 94.84.
+  **Codabench dev-test: 94.94** (best so far). Curve: 2 models 94.42, 5 94.54-94.76, 7 94.84, 8 94.94.
