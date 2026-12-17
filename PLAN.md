@@ -622,3 +622,5 @@ The 5 ensemble members scored the joined-string view on the 172 dev prompts that
 - Agrees 97.73% with the train-only Gemma on dev-test (227 differ). Swapped into the 94.76 ensemble (train-only r64 kept): 37 labels changed.
 - **Codabench dev-test: 94.66** (-0.10, about 5 labels net). Not used.
 - Reading: train+dev swaps so far +0.22 (Qwen3-4B), 0.00 (r64 Qwen3.5), -0.10 (Gemma). All within a few labels; retraining members on train+dev is not a reliable gain. Best stays 94.76.
+- 7-model average (train-only and train+dev versions of both r64 Qwen3.5-4B and Gemma-3-4B, plus e3 ep3, twins, train+dev Qwen3-4B; equal weights): 42 labels changed vs 94.76.
+  **Codabench dev-test: 94.84** (best so far). Keeping both versions as members helps where swapping did not.
