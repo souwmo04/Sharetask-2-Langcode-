@@ -624,3 +624,8 @@ The 5 ensemble members scored the joined-string view on the 172 dev prompts that
 - Reading: train+dev swaps so far +0.22 (Qwen3-4B), 0.00 (r64 Qwen3.5), -0.10 (Gemma). All within a few labels; retraining members on train+dev is not a reliable gain. Best stays 94.76.
 - 7-model average (train-only and train+dev versions of both r64 Qwen3.5-4B and Gemma-3-4B, plus e3 ep3, twins, train+dev Qwen3-4B; equal weights): 42 labels changed vs 94.76.
   **Codabench dev-test: 94.84** (best so far). Keeping both versions as members helps where swapping did not.
+
+## Cost vs accuracy (Dec 17, for the paper)
+- All subsets of the 5 train-only members scored on dev (5-fold-free plain mean, threshold 0.5): best 1 model 92.80 (twins), 2 models 93.66 (r64 + e3 ep3), 3 models 93.66, 5 models 93.62. On dev the gain stops at 2.
+- Dev-test (Codabench) tells a different story: 2-model r64 + e3 ep3 **94.42**; 5-model train-only 94.54; 5-model with train+dev Qwen3-4B 94.76; 7-model (both versions of r64 and Gemma) **94.84**. More members keep helping on dev-test, by about 0.1 per step.
+- Reading: the 2-model pick was the best of 10 pairs on dev, so its dev score was optimistic; dev-test is the fair check. Main system stays the 7-model average; the paper reports the curve with prediction cost per member.
