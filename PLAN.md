@@ -634,3 +634,9 @@ The 5 ensemble members scored the joined-string view on the 172 dev prompts that
 - Laptop: `trdev_qwen35_4b_r16` (2 epochs, lr 1e-4, r16, bs 4x8, train+dev) then `trdev_e3_qwen35_4b` (+1 epoch, lr 5e-5), the e3 recipe; window combiner from e3_qwen35_4b_ep3's dev windows (61 labels changed); dec2 views. Agrees 97.48% with the train-only e3 (252 differ).
 - 8-model average (train-only and train+dev versions of r64, e3 ep3 and Gemma-3-4B, plus twins and train+dev Qwen3-4B): 25 labels changed vs 94.84.
   **Codabench dev-test: 94.94** (best so far). Curve: 2 models 94.42, 5 94.54-94.76, 7 94.84, 8 94.94.
+
+## Train+dev twins, 10-model system (Dec 18)
+- Laptop: `trdev_i1_qwen35_twins` = the twins recipe (1 epoch, lr 5e-5, r16, twin margin 4.0 / lambda 0.5) on train+dev, started from `trdev_qwen35_4b_r16`; 8,472 steps, about 150 min; window combiner from i1_qwen35_twins's dev windows (44 labels changed); dec2 views.
+- 10-model average = 5 recipes (r64, e3 ep3, twins Qwen3.5-4B; Gemma-3-4B; Qwen3-4B-Base) x {train-only, train+dev}, equal weights, no hand-picked members. 25 labels differ from the 8-model zip.
+  **Codabench dev-test: 94.92** (8-model 94.94; 1 label apart, within noise).
+- Decision for the paper: the fixed 5 x 2 rule is the main system; it costs 10 forward passes per prompt. Curve: 2 models 94.42, 5 94.54-94.76, 7 94.84, 8 94.94, 10 94.92.
