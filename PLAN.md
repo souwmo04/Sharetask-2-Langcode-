@@ -640,3 +640,4 @@ The 5 ensemble members scored the joined-string view on the 172 dev prompts that
 - 10-model average = 5 recipes (r64, e3 ep3, twins Qwen3.5-4B; Gemma-3-4B; Qwen3-4B-Base) x {train-only, train+dev}, equal weights, no hand-picked members. 25 labels differ from the 8-model zip.
   **Codabench dev-test: 94.92** (8-model 94.94; 1 label apart, within noise).
 - Decision for the paper: the fixed 5 x 2 rule is the main system; it costs 10 forward passes per prompt. Curve: 2 models 94.42, 5 94.54-94.76, 7 94.84, 8 94.94, 10 94.92.
+- Dec 18: system frozen at the 10-model 5 x 2 average. The planned Kaggle seed-7 train+dev Qwen3-4B member (kaggle_job.json) is cancelled and was never started. No more members are added before the test phase.
