@@ -16,6 +16,7 @@ __pycache__/
 Thumbs.db
 .cache/
 experiments/errors_*.csv
+experiments/paper_errors_*.csv
 
 # Kaggle CLI: API token and run folders (account-specific)
 .kaggle/

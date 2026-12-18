@@ -641,3 +641,17 @@ The 5 ensemble members scored the joined-string view on the 172 dev prompts that
   **Codabench dev-test: 94.92** (8-model 94.94; 1 label apart, within noise).
 - Decision for the paper: the fixed 5 x 2 rule is the main system; it costs 10 forward passes per prompt. Curve: 2 models 94.42, 5 94.54-94.76, 7 94.84, 8 94.94, 10 94.92.
 - Dec 18: system frozen at the 10-model 5 x 2 average. The planned Kaggle seed-7 train+dev Qwen3-4B member (kaggle_job.json) is cancelled and was never started. No more members are added before the test phase.
+
+## Paper analysis (Dec 18, dev, `src/paper_analysis.py`, full tables in experiments/paper_analysis.md)
+Dev only (10,000 labelled prompts; only the 5 train-only members are honest here), threshold 0.5, paired stratified bootstrap (2000), 95% CI.
+- Singles: Qwen3.5 r64 92.78, e3 92.72, twins 92.80, Gemma-3 91.76, Qwen3-Base 90.94. 5-model average 93.62 [92.94, 94.28].
+- Pipeline (5-model): window combiner **+0.90 [+0.60, +1.20], real**; decoded ASCII view +0.00 (0 labels change once averaged); decoded puzzle view +0.08 [-0.02, +0.20], not real. All steps +0.98, real for every member (+0.84 to +1.34).
+- Training choices, none real on their own: twins loss +0.08 [-0.40, +0.56] (e3 vs twins, same init/lr/epoch/seed); 3rd epoch +0.22 [-0.22, +0.66]; LoRA r64 vs r16 +0.28 [-0.38, +0.92].
+- Ensembling: best single -> 5-model average **+0.82 [+0.40, +1.24], real**. Leave-one-out: only dropping r64 is a real loss (-0.32); each other member alone is within noise.
+- Errors (319): 206 false alarms vs 113 missed unsafe. Spread evenly over the 10 scripts (2.1% Hindi to 4.0% Chinese/Tamil). Highest error rates: letter puzzles 10% (50 prompts), ASCII-art 5.4%, >512-token prompts 5.0% (17 of 21 are false alarms), >3k chars 6.9%; plain prompts 3.0% but 89% of all errors.
+- 138 errors (43%) have all 5 members wrong, 105 of them safe prompts flagged unsafe; 34% of errors are confident (P < 0.1 or > 0.9). No re-weighting of these members can fix those; at most 92 errors have 2+ members right.
+
+### Cost (measured, laptop RTX 4060 8 GB unless noted; times include laptop slowdowns)
+- Training, train-only: Qwen3.5 r16 base 293 min (shared start of e3 and twins), e3 +138, twins +194, r64 627, Gemma-3 199, Qwen3-Base 288 + 254. Sum 33.2 h.
+- Training, train+dev: Qwen3.5 r16 base 386, e3 +182, twins +160, r64 504, Gemma-3 227 (24.3 h laptop) + Qwen3-Base 9 h 7 min on a Kaggle T4.
+- Prediction, one Qwen3.5-4B member on dev-test (10,000 prompts): head+tail pass about 9 min (from file times), window pass 1,935 s for 6,629 views of 652 long prompts, decoded views 92 s; about 45 min in all with model loads, about 0.27 s per prompt. 10 members, about 7-8 h on the laptop. To be measured end to end in the test-phase dry run.
