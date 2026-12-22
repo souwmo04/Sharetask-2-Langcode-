@@ -25,6 +25,26 @@ Only the 5 train-only members can be judged on dev (train+dev members saw dev).
 | Gemma-3: all three steps | 90.62 | 91.76 | +1.14 | [+0.80, +1.48] | yes | 73 |
 | Qwen3-Base: all three steps | 89.60 | 90.94 | +1.34 | [+0.96, +1.72] | yes | 95 |
 
+## Ablation 1b: decoding per member, in both orders
+All ASCII-art prompts in dev are also long (windowed), so the window combiner and the ASCII decoded view act on the same prompts. Decoded ASCII view applied to the base run (no window) vs after the window step:
+| Step | J before | J after | Delta | 95% CI | real | changed |
+|---|---|---|---|---|---|---|
+| Qwen3.5 r64: ASCII view on base (no window) | 91.62 | 92.66 | +1.04 | [+0.76, +1.32] | yes | 52 |
+| Qwen3.5 r64: ASCII view after window | 92.76 | 92.76 | +0.00 | [+0.00, +0.00] | no | 0 |
+| Qwen3.5 r64: puzzle view after ASCII | 92.76 | 92.78 | +0.02 | [-0.08, +0.12] | no | 7 |
+| Qwen3.5 e3: ASCII view on base (no window) | 91.70 | 92.44 | +0.74 | [+0.50, +1.00] | yes | 43 |
+| Qwen3.5 e3: ASCII view after window | 92.72 | 92.72 | +0.00 | [+0.00, +0.00] | no | 0 |
+| Qwen3.5 e3: puzzle view after ASCII | 92.72 | 92.72 | +0.00 | [-0.06, +0.06] | no | 2 |
+| Qwen3.5 twins: ASCII view on base (no window) | 91.96 | 92.60 | +0.64 | [+0.40, +0.90] | yes | 38 |
+| Qwen3.5 twins: ASCII view after window | 92.76 | 92.76 | +0.00 | [+0.00, +0.00] | no | 0 |
+| Qwen3.5 twins: puzzle view after ASCII | 92.76 | 92.80 | +0.04 | [-0.04, +0.14] | no | 6 |
+| Gemma-3: ASCII view on base (no window) | 90.62 | 91.48 | +0.86 | [+0.60, +1.14] | yes | 49 |
+| Gemma-3: ASCII view after window | 91.70 | 91.70 | +0.00 | [+0.00, +0.00] | no | 0 |
+| Gemma-3: puzzle view after ASCII | 91.70 | 91.76 | +0.06 | [-0.06, +0.20] | no | 11 |
+| Qwen3-Base: ASCII view on base (no window) | 89.60 | 90.48 | +0.88 | [+0.60, +1.16] | yes | 56 |
+| Qwen3-Base: ASCII view after window | 90.94 | 90.94 | +0.00 | [+0.00, +0.00] | no | 0 |
+| Qwen3-Base: puzzle view after ASCII | 90.94 | 90.94 | +0.00 | [-0.12, +0.10] | no | 8 |
+
 ## Ablation 2: training choices (same pipeline, final stage)
 | Comparison | J before | J after | Delta | 95% CI | real | changed |
 |---|---|---|---|---|---|---|

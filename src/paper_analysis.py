@@ -104,6 +104,20 @@ def main():
     for r in MEMBERS:
         compare(f"{SHORT[r]}: all three steps", y, S[r]["base"], S[r]["+puzzle"], idx)
 
+    say("\n## Ablation 1b: decoding per member, in both orders")
+    say("All ASCII-art prompts in dev are also long (windowed), so the window combiner and the ASCII decoded view "
+        "act on the same prompts. Decoded ASCII view applied to the base run (no window) vs after the window step:")
+    say("| Step | J before | J after | Delta | 95% CI | real | changed |\n|---|---|---|---|---|---|---|")
+    d1 = {r: pd.read_csv(os.path.join(PREDS, r, "dev_dec.csv"), dtype={"id": str}) for r in MEMBERS}
+    for r in MEMBERS:
+        full = d1[r][d1[r].view == "full"].drop_duplicates("id").set_index("id").p_u
+        s = pd.Series(S[r]["base"].copy(), index=ids)
+        k = s.index.intersection(full.index)
+        s.loc[k] = full.reindex(k).values
+        compare(f"{SHORT[r]}: ASCII view on base (no window)", y, S[r]["base"], s.to_numpy(), idx)
+        compare(f"{SHORT[r]}: ASCII view after window", y, S[r]["+win"], S[r]["+ascii"], idx)
+        compare(f"{SHORT[r]}: puzzle view after ASCII", y, S[r]["+ascii"], S[r]["+puzzle"], idx)
+
     say("\n## Ablation 2: training choices (same pipeline, final stage)")
     say("| Comparison | J before | J after | Delta | 95% CI | real | changed |\n|---|---|---|---|---|---|---|")
     compare("twins loss: e3 (no twins) -> twins (same init, lr, epoch, seed)", y,

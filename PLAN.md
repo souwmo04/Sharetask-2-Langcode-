@@ -656,3 +656,10 @@ Dev only (10,000 labelled prompts; only the 5 train-only members are honest here
 - Training, train+dev: Qwen3.5 r16 base 386, e3 +182, twins +160, r64 504, Gemma-3 227 (24.3 h laptop) + Qwen3-Base 9 h 7 min on a Kaggle T4.
 - Prediction, one Qwen3.5-4B member on dev-test (10,000 prompts): head+tail pass about 9 min (from file times), window pass 1,935 s for 6,629 views of 652 long prompts, decoded views 92 s; about 45 min in all with model loads, about 0.27 s per prompt. 10 members, about 7-8 h on the laptop. To be measured end to end in the test-phase dry run.
 - Dev-test single model (Dec 18): train-only Qwen3.5-4B twins, full pipeline (dev 92.80): **Codabench dev-test 93.24**. Size curve on dev-test: 1 model 93.24, 2 94.42, 5 94.54-94.76, 7 94.84, 8 94.94, 10 (frozen system) 94.92. Ensembling adds about +1.7 on dev-test (+0.82 on dev with 5 train-only members); about 1.2 of it comes from the second model.
+
+## Decoding per model (Dec 22, `src/paper_analysis.py` Ablation 1b)
+- All 148 ASCII-art prompts in dev are long (windowed), so the window combiner and the decoded ASCII view act on the same prompts. On them: base 40-60 errors, after the window step 8, decoded view 8, with identical labels in every model.
+- Decoded ASCII view on the base run (no window): real gain in every model, +0.64 to +1.04. After the window step: +0.00, 0 labels change. The two steps are redundant on ASCII art; either one fixes it, and whichever runs first gets the credit.
+- Letter-puzzle view (50 prompts): +0.00 to +0.06 per model, never real.
+- Same at 0.8B / 2B / 4B r16: window +1.16 / +1.18 / +0.98 (real), ASCII after window +0.00, puzzle +0.02 to +0.04.
+- Correction: the Dec 11 note ("decoded views add +0.98 at 0.8B, +1.0 at 4B") does not hold for the current files. With the current window combiner the gain belongs to the window step; for 4B the +1.0 was window and decoding together. Paper claim: window combiner is the main pipeline gain; ASCII decoding is an alternative route to the same prompts; puzzle decoding gives no measurable gain.
