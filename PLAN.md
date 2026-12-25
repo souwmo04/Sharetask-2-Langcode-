@@ -654,7 +654,7 @@ Dev only (10,000 labelled prompts; only the 5 train-only members are honest here
 ### Cost (measured, laptop RTX 4060 8 GB unless noted; times include laptop slowdowns)
 - Training, train-only: Qwen3.5 r16 base 293 min (shared start of e3 and twins), e3 +138, twins +194, r64 627, Gemma-3 199, Qwen3-Base 288 + 254. Sum 33.2 h.
 - Training, train+dev: Qwen3.5 r16 base 386, e3 +182, twins +160, r64 504, Gemma-3 227 (24.3 h laptop) + Qwen3-Base 9 h 7 min on a Kaggle T4.
-- Prediction, one Qwen3.5-4B member on dev-test (10,000 prompts): head+tail pass about 9 min (from file times), window pass 1,935 s for 6,629 views of 652 long prompts, decoded views 92 s; about 45 min in all with model loads, about 0.27 s per prompt. 10 members, about 7-8 h on the laptop. To be measured end to end in the test-phase dry run.
+- Prediction, one Qwen3.5-4B member on dev-test (10,000 prompts): head+tail pass about 9 min (from file times), window pass 1,935 s for 6,629 views of 652 long prompts, decoded views 92 s; about 45 min in all with model loads, about 0.27 s per prompt. 10 members were estimated at 7-8 h; measured Dec 25, see "Prediction time" below.
 - Dev-test single model (Dec 18): train-only Qwen3.5-4B twins, full pipeline (dev 92.80): **Codabench dev-test 93.24**. Size curve on dev-test: 1 model 93.24, 2 94.42, 5 94.54-94.76, 7 94.84, 8 94.94, 10 (frozen system) 94.92. Ensembling adds about +1.7 on dev-test (+0.82 on dev with 5 train-only members); about 1.2 of it comes from the second model.
 
 ## Decoding per model (Dec 22, `src/paper_analysis.py` Ablation 1b)
@@ -663,3 +663,17 @@ Dev only (10,000 labelled prompts; only the 5 train-only members are honest here
 - Letter-puzzle view (50 prompts): +0.00 to +0.06 per model, never real.
 - Same at 0.8B / 2B / 4B r16: window +1.16 / +1.18 / +0.98 (real), ASCII after window +0.00, puzzle +0.02 to +0.04.
 - Correction: the Dec 11 note ("decoded views add +0.98 at 0.8B, +1.0 at 4B") does not hold for the current files. With the current window combiner the gain belongs to the window step; for 4B the +1.0 was window and decoding together. Paper claim: window combiner is the main pipeline gain; ASCII decoding is an alternative route to the same prompts; puzzle decoding gives no measurable gain.
+
+## Prediction time (measured Dec 25, `src/time_pipeline.py`, laptop RTX 4060 8 GB, batch 8)
+Full pipeline from the saved adapters on all 10,000 dev-test prompts, one member per base model, model loaded once per member. Seconds:
+
+| Member | load | head+tail | windows | combiner | ASCII | puzzle | total |
+|---|---|---|---|---|---|---|---|
+| Qwen3.5-4B r64 | 19 | 672 | 1,950 (6,629 views) | 1 | 56 | 43 | 45.7 min |
+| Gemma-3-4B | 15 | 676 | 1,813 (6,356 views) | 2 | 57 | 39 | 43.4 min |
+| Qwen3-4B-Base | 18 | 807 | 2,937 (8,155 views) | 2 | 63 | 57 | 64.7 min |
+
+- 10-member system, calculated as 6 Qwen3.5 + 2 Gemma-3 + 2 Qwen3-Base (not timed as one run): **8.2 h per 10,000 prompts**, 2.9 s per prompt. For the 30,000 test prompts about 24.5 h if the share of long prompts is like dev-test; single Qwen3.5 member about 2.3 h.
+- The window step is 70-76% of the time, for about 7% of the prompts.
+- Reproducibility: all three full runs give the saved dev-test labels exactly (0 of 10,000 differ, head+tail and final). On a 68-prompt sample, the other six local members also differ in 0 labels. Scores move by up to 0.03 when prompts are batched differently, which flipped 1 of 68 Gemma-3 labels in the sample.
+- Not run here: trdev_qwen3_4b (adapter only on Kaggle).

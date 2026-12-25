@@ -18,10 +18,11 @@ def main():
     a = argparse.ArgumentParser()
     a.add_argument("--win_run", required=True)
     a.add_argument("--base_run", required=True)
+    a.add_argument("--splits", nargs="+", default=["dev", "devtest"])
     args = a.parse_args()
     out = os.path.join(PREDS, args.win_run + "_dec2")
     os.makedirs(out, exist_ok=True)
-    for split in ["dev", "devtest"]:
+    for split in args.splits:
         p = pd.read_csv(os.path.join(PREDS, args.win_run, f"{split}.csv"), dtype={"id": str}).set_index("id")
         d1 = pd.read_csv(os.path.join(PREDS, args.base_run, f"{split}_dec.csv"), dtype={"id": str})
         d2 = pd.read_csv(os.path.join(PREDS, args.base_run, f"{split}_dec2.csv"), dtype={"id": str})

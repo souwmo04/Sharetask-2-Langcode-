@@ -51,6 +51,7 @@ def main():
     a.add_argument("--run", required=True)
     a.add_argument("--C", type=float, default=1.0)
     a.add_argument("--fit_run", default=None, help="fit on this run's dev windows, apply to --run's dev-test windows")
+    a.add_argument("--split", default="devtest", help="unlabelled split to score (devtest, or test in the test phase)")
     args = a.parse_args()
     if args.fit_run:
         return apply_only(args)
@@ -66,8 +67,8 @@ def main():
 
     full = LogisticRegression(C=args.C, max_iter=1000).fit(X, y)
     print("combiner weights:", dict(zip(COLS, np.round(full.coef_[0], 2))), "bias", round(full.intercept_[0], 2))
-    unl = pd.read_csv(os.path.join(PREDS, args.run, "devtest.csv"), dtype={"id": str})
-    Fu = features(args.run, "devtest")
+    unl = pd.read_csv(os.path.join(PREDS, args.run, f"{args.split}.csv"), dtype={"id": str})
+    Fu = features(args.run, args.split)
     pu = full.predict_proba(Fu[COLS].values)[:, 1]
     unl.loc[unl.id.isin(Fu.id), "p_u"] = unl.id[unl.id.isin(Fu.id)].map(dict(zip(Fu.id, pu))).values
 
@@ -81,7 +82,7 @@ def main():
     name = f"{args.run}_winstack"
     os.makedirs(os.path.join(PREDS, name), exist_ok=True)
     new_dev.to_csv(os.path.join(PREDS, name, "dev.csv"), index=False)
-    unl.to_csv(os.path.join(PREDS, name, "devtest.csv"), index=False)
+    unl.to_csv(os.path.join(PREDS, name, f"{args.split}.csv"), index=False)
     off = official_score(new_dev.id.values, (new_dev.p_u.values >= 0.5).astype(int), os.path.join(RAW, "dev.csv"))
     save_json({"source_run": args.run, "method": "logistic combiner over window scores, 5-fold OOF on dev",
                "C": args.C, "weights": dict(zip(COLS, full.coef_[0].round(4).tolist())),
@@ -96,8 +97,8 @@ def apply_only(args):
     full = LogisticRegression(C=args.C, max_iter=1000).fit(Fd[COLS].values, y)
     print(f"combiner fitted on {args.fit_run} dev windows:", dict(zip(COLS, np.round(full.coef_[0], 2))),
           "bias", round(full.intercept_[0], 2))
-    unl = pd.read_csv(os.path.join(PREDS, args.run, "devtest.csv"), dtype={"id": str})
-    Fu = features(args.run, "devtest")
+    unl = pd.read_csv(os.path.join(PREDS, args.run, f"{args.split}.csv"), dtype={"id": str})
+    Fu = features(args.run, args.split)
     pu = full.predict_proba(Fu[COLS].values)[:, 1]
     m = unl.id.isin(Fu.id)
     before = (unl.p_u.values >= 0.5)
@@ -105,11 +106,11 @@ def apply_only(args):
     print(f"dev-test: {m.sum()} long prompts rescored, {(before != (unl.p_u.values >= 0.5)).sum()} labels changed")
     name = f"{args.run}_winstack"
     os.makedirs(os.path.join(PREDS, name), exist_ok=True)
-    unl.to_csv(os.path.join(PREDS, name, "devtest.csv"), index=False)
+    unl.to_csv(os.path.join(PREDS, name, f"{args.split}.csv"), index=False)
     save_json({"source_run": args.run, "fit_run": args.fit_run, "C": args.C,
                "method": "logistic combiner fitted on fit_run's dev windows, applied to run's dev-test windows",
                "weights": dict(zip(COLS, full.coef_[0].round(4).tolist()))}, os.path.join(PREDS, name, "meta.json"))
-    print("wrote preds/" + name + "/devtest.csv")
+    print("wrote preds/" + name + f"/{args.split}.csv")
 
 
 if __name__ == "__main__":

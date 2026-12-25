@@ -95,7 +95,11 @@ def main():
         path = os.path.join(PREDS, args.run, f"{split}_windows.csv")
         out.to_csv(path, index=False)
         # check: the head+tail view must reproduce the run's saved P(U)
-        saved = pd.read_csv(os.path.join(PREDS, args.run, f"{split}.csv"), dtype={"id": str}).set_index("id").p_u
+        sp = os.path.join(PREDS, args.run, f"{split}.csv")
+        if not os.path.exists(sp):
+            print("  wrote", path, "(no saved P(U) to check against)", flush=True)
+            continue
+        saved = pd.read_csv(sp, dtype={"id": str}).set_index("id").p_u
         h = out[out.win == -1].set_index("id").p_u
         diff = (h - saved.loc[h.index]).abs()
         print(f"  head+tail vs saved P(U): max diff {diff.max():.4f}, mean {diff.mean():.5f}; "
