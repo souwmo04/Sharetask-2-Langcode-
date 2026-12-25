@@ -676,4 +676,19 @@ Full pipeline from the saved adapters on all 10,000 dev-test prompts, one member
 - 10-member system, calculated as 6 Qwen3.5 + 2 Gemma-3 + 2 Qwen3-Base (not timed as one run): **8.2 h per 10,000 prompts**, 2.9 s per prompt. For the 30,000 test prompts about 24.5 h if the share of long prompts is like dev-test; single Qwen3.5 member about 2.3 h.
 - The window step is 70-76% of the time, for about 7% of the prompts.
 - Reproducibility: all three full runs give the saved dev-test labels exactly (0 of 10,000 differ, head+tail and final). On a 68-prompt sample, the other six local members also differ in 0 labels. Scores move by up to 0.03 when prompts are batched differently, which flipped 1 of 68 Gemma-3 labels in the sample.
-- Not run here: trdev_qwen3_4b (adapter only on Kaggle).
+- Dec 26: the trdev_qwen3_4b adapter is now on the laptop; on the same 68-prompt sample 0 labels differ (max score change 0.011). All 10 members can be run locally.
+
+## Off-the-shelf guard baseline: Qwen3Guard-Gen-4B on dev (Dec 26, `src/guard_zeroshot.py`)
+No training; the model's own chat template, full prompts (no truncation, longest 25,226 tokens), 4-bit NF4, one forward pass reading P(Safe / Unsafe / Controversial). Same label as greedy generation on 20 of 20 sampled prompts. 10,000 prompts in 2,712 s, 4.5 GB peak. 95% bootstrap CIs (2000):
+
+| System (dev) | J | 95% CI | R_U | R_S |
+|---|---|---|---|---|
+| Guard, Controversial = U | 32.64 | [30.82, 34.40] | 73.36 | 59.28 |
+| Guard, Controversial = S | 24.72 | [23.18, 26.30] | 34.60 | 90.12 |
+| Guard, threshold tuned on dev by 5-fold cross-validation | 34.86 | [33.02, 36.68] | 63.08 | 71.78 |
+| Ours, single model (Qwen3.5-4B twins) | 92.80 | [92.08, 93.50] | 97.32 | 95.48 |
+| Ours, 5 train-only members | 93.62 | [92.96, 94.28] | 97.74 | 95.88 |
+
+- Single model minus tuned guard: +57.9 [+56.0, +59.9]. The gap is not a threshold problem: the best threshold picked on all of dev gives only 35.06.
+- The guard is weakest on long prompts: over 3,000 characters (377 prompts) it scores 9.81 (Controversial = S) and 7.60 (tuned).
+- Read with care: the guard follows its own safety policy, the task has its own labels, and the guard never saw task data. The result says off-the-shelf use does not fit this task's labels, not that the guard is a bad model. Comparison only, not a member; list it among the public models in the paper.

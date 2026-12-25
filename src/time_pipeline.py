@@ -1,13 +1,13 @@
 """Timed dry run of the prediction pipeline on dev-test, from the saved adapters.
 
-  python -I -X utf8 src/time_pipeline.py --smoke    # all 9 local members on ~70 prompts, preds/_dryrun_smoke
+  python -I -X utf8 src/time_pipeline.py --smoke    # all 10 members on ~70 prompts, preds/_dryrun_smoke
   python -I -X utf8 src/time_pipeline.py            # one member per base model, all of dev-test, preds/_dryrun
 
 Members with the same base model run the same computation, so full timing uses one per base model; --members picks
 others. Runs the unchanged scripts (predict_split, window_predict, window_stack, score_decoded, make_decoded_run)
 in one process per member, so the model is loaded once, with the prediction folder redirected: saved predictions are
 never overwritten. Step times go to <out>/times.csv ("load" = model loading) and each member is compared with its
-saved dev-test predictions. trdev_qwen3_4b is not included: its adapter is not on this machine. Finished steps are
+saved dev-test predictions. Finished steps are
 skipped on a re-run. Before each member the script waits while another job holds GPU memory (not timed).
 """
 import argparse
@@ -34,6 +34,7 @@ MEMBERS = [
     ("trdev_e3_qwen35_4b", QWEN35, "e3_qwen35_4b_ep3"),
     ("trdev_i1_qwen35_twins", QWEN35, "i1_qwen35_twins"),
     ("trdev_gemma3_4b", GEMMA3, "gemma3_4b_qlora_r16"),
+    ("trdev_qwen3_4b", QWEN3, "qwen3_4b_qlora_r16_ep2"),   # trained on a Kaggle T4 (fp16)
 ]
 S = "devtest"
 SAVED = common.PREDS

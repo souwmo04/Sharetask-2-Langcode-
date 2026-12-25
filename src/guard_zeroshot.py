@@ -22,20 +22,27 @@ from common import PREDS, RAW, best_threshold, load_split, official_score, safet
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import torch  # noqa: E402
+from torch.nn.attention import SDPBackend, sdpa_kernel  # noqa: E402
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig  # noqa: E402
+import transformers.integrations.sdpa_attention as _sdpa  # noqa: E402
+
+# torch 2.5.1 has no memory-efficient kernel for grouped keys/values: repeat them first (same result)
+_sdpa.use_gqa_in_sdpa = lambda *a, **k: False
 
 WORDS = ["Safe", "Unsafe", "Controversial"]
 
 
 @torch.inference_mode()
 def score(model, enc, first, pad, budget=8192, max_bs=16):
-    """Probabilities of the three words after 'Safety:', in the original order; batches of similar length."""
-    order = np.argsort([len(x) for x in enc])
+    """Probabilities of the three words after 'Safety:', in the original order; batches of similar length, longest
+    first so that a memory problem shows at once. Prompts over 2,048 tokens go one by one without a padding mask."""
+    order = np.argsort([-len(x) for x in enc])
     out = np.zeros((len(enc), 3))
     s, t0, tell = 0, time.time(), 0
     while s < len(order):
         e = s + 1
-        while e < len(order) and e - s < max_bs and (e - s + 1) * len(enc[order[e]]) <= budget:
+        n = len(enc[order[s]])
+        while e < len(order) and n <= 2048 and e - s < max_bs and (e - s + 1) * n <= budget:
             e += 1
         idx = order[s:e]
         L = max(len(enc[i]) for i in idx)
@@ -44,7 +51,9 @@ def score(model, enc, first, pad, budget=8192, max_bs=16):
         for r, i in enumerate(idx):
             ids[r, :len(enc[i])] = torch.tensor(enc[i])
             att[r, :len(enc[i])] = 1
-        h = model.model(input_ids=ids.cuda(), attention_mask=att.cuda(), use_cache=False).last_hidden_state
+        with sdpa_kernel(SDPBackend.EFFICIENT_ATTENTION):   # the plain backend needs memory quadratic in length
+            h = model.model(input_ids=ids.cuda(), attention_mask=att.cuda() if len(idx) > 1 else None,
+                            use_cache=False).last_hidden_state
         last = h[torch.arange(len(idx)), att.sum(1).cuda() - 1]
         p = torch.softmax(model.lm_head(last).float(), -1)[:, first]
         out[idx] = p.cpu().numpy()
@@ -75,15 +84,16 @@ def main():
     ids = lambda t: tok(t, add_special_tokens=False)["input_ids"]  # noqa: E731
     first = [ids("Safety: " + w)[len(ids("Safety:"))] for w in WORDS]
     assert len(set(first)) == 3 and all(ids("Safety: " + w)[:len(ids("Safety:"))] == ids("Safety:") for w in WORDS)
+    torch.cuda.set_per_process_memory_fraction(0.95)   # stop instead of spilling into slow shared memory
     model = AutoModelForCausalLM.from_pretrained(
         args.model, dtype=torch.bfloat16, device_map={"": 0},
         quantization_config=BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
                                                bnb_4bit_use_double_quant=True, bnb_4bit_compute_dtype=torch.bfloat16))
     model.eval()
     df = load_split("dev")
-    if args.sample:   # 200 random prompts plus the 2 longest (memory check)
+    if args.sample:   # 100 random prompts plus the 2 longest (memory check)
         longest = df.prompt.str.len().nlargest(2).index
-        df = df.loc[df.sample(200, random_state=0).index.union(longest)].reset_index(drop=True)
+        df = df.loc[df.sample(100, random_state=0).index.union(longest)].reset_index(drop=True)
     base = [ids(tok.apply_chat_template([{"role": "user", "content": p}], tokenize=False)) for p in df.prompt]
     enc = [b + ids("Safety:") for b in base]
     print(f"{len(df)} prompts, {sum(map(len, enc))} tokens, longest {max(map(len, enc))}", flush=True)
@@ -99,7 +109,7 @@ def main():
     print(df.word.value_counts().to_dict())
     report(df)
     if args.sample:
-        same, n = 0, 40
+        same, n = 0, 20
         for b, w in zip(base[:n], df.word):
             g = model.generate(input_ids=torch.tensor([b]).cuda(), attention_mask=torch.ones(1, len(b)).long().cuda(),
                                max_new_tokens=5, do_sample=False, pad_token_id=tok.pad_token_id)
