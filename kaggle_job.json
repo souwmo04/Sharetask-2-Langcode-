@@ -1,1 +1,1 @@
-{"mode": "trdev", "model": "Qwen/Qwen3-4B-Base", "name": "trdev_qwen3_4b_s7", "seed": 7}
+{"mode": "train", "model": "Qwen/Qwen3-4B-Base", "name": "seed7_qwen3_4b", "seed": 7, "dev_views": true}

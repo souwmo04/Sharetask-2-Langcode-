@@ -108,12 +108,27 @@ def main():
         sh([py, "src/train_llm.py", "--name", "smoke_large", *common, "--max_steps", "30"],
            echo=["smoke test:", "prediction speed", "Error", "error:"])
     elif mode == "train":
-        e1 = f"{NAME}_e1"
-        sh([py, "src/train_llm.py", "--name", e1, *common, "--epochs", "1", "--lr", "1e-4", "--save_adapter"])
+        import time
+        t0, e1 = time.time(), f"{NAME}_e1"
+        # default: seed 42 for both stages (the size-study runs); with "seed" in the job, stage 2 uses seed + 1 so that
+        # its batch order differs from stage 1's (the laptop member used 42 and 43)
+        s1 = int(JOB.get("seed", 42))
+        s2 = s1 + 1 if "seed" in JOB else 42
+        echo = ["dev_J", "dev J", "Safety", "Error", "error:"]
+        sh([py, "src/train_llm.py", "--name", e1, *common, "--epochs", "1", "--lr", "1e-4", "--seed", str(s1),
+            "--save_adapter"], echo=echo)
         pack("stage1", [f"preds/{e1}", f"models/{e1}", "experiments/log.csv"])   # kept even if stage 2 fails
-        sh([py, "src/train_llm.py", "--name", NAME, *common, "--epochs", "1", "--lr", "5e-5",
-            "--init_adapter", f"models/{e1}", "--save_adapter"])
+        sh([py, "src/train_llm.py", "--name", NAME, *common, "--epochs", "1", "--lr", "5e-5", "--seed", str(s2),
+            "--init_adapter", f"models/{e1}", "--save_adapter"], echo=echo)
         pack("train", [f"preds/{e1}", f"models/{e1}", f"preds/{NAME}", f"models/{NAME}", "experiments/log.csv"])
+        h = (time.time() - t0) / 3600
+        print(f"results: training took {h:.1f} h", flush=True)
+        if JOB.get("dev_views") and h < 9:   # dev windows and decoded views in the same session (12 h limit)
+            v = ["--run", NAME, "--model", model, "--adapter", f"models/{NAME}", "--eval_bs", "4", "--splits", "dev"]
+            sh([py, "src/window_predict.py", *v])
+            sh([py, "src/score_decoded.py", *v, "--kind", "ascii"])
+            sh([py, "src/score_decoded.py", *v, "--kind", "g2"])
+            pack("post", [f"preds/{NAME}"])
     elif mode == "stage1":   # one Kaggle session (12 h) holds one stage of a slow model
         e1 = f"{NAME}_e1"
         sh([py, "src/train_llm.py", "--name", e1, *common, "--epochs", "1", "--lr", "1e-4", "--save_adapter"])
