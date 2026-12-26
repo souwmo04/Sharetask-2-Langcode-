@@ -692,3 +692,16 @@ No training; the model's own chat template, full prompts (no truncation, longest
 - Single model minus tuned guard: +57.9 [+56.0, +59.9]. The gap is not a threshold problem: the best threshold picked on all of dev gives only 35.06.
 - The guard is weakest on long prompts: over 3,000 characters (377 prompts) it scores 9.81 (Controversial = S) and 7.60 (tuned).
 - Read with care: the guard follows its own safety policy, the task has its own labels, and the guard never saw task data. The result says off-the-shelf use does not fit this task's labels, not that the guard is a bad model. Comparison only, not a member; list it among the public models in the paper.
+
+## Seed check: Qwen3-4B-Base train-only repeated (Kaggle Version 10, Dec 26, `src/seed_check.py`)
+Same recipe with seeds 7/8 (stage 1/2) on a Kaggle T4, against the original with seeds 42/43 on the laptop. Dev, paired bootstrap 95% CI (2000):
+
+| Step | Original | Repeat | Difference | Labels differing |
+|---|---|---|---|---|
+| Head+tail | 89.60 | 89.34 | -0.26 [-1.01, +0.45] | 341 |
+| + windows | 89.98 | 89.88 | -0.10 [-0.82, +0.63] | 333 |
+| + decoding (full pipeline) | 90.94 | 90.76 (R_U 96.20, R_S 94.56) | -0.18 [-0.84, +0.48] | 273 |
+
+- No significant difference at any step. The seed is not the only change: the Kaggle run also used fp16 and micro-batches of 2x16 (laptop: bf16, 4x8).
+- Two runs only, so this is a repeat check, not a variance estimate. The earlier Qwen3.5 twins repeat (seed 7) gave 92.66 against 92.80.
+- Check only: the repeat is not a member; the system stays frozen at 10 models.
