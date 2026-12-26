@@ -705,3 +705,13 @@ Same recipe with seeds 7/8 (stage 1/2) on a Kaggle T4, against the original with
 - No significant difference at any step. The seed is not the only change: the Kaggle run also used fp16 and micro-batches of 2x16 (laptop: bf16, 4x8).
 - Two runs only, so this is a repeat check, not a variance estimate. The earlier Qwen3.5 twins repeat (seed 7) gave 92.66 against 92.80.
 - Check only: the repeat is not a member; the system stays frozen at 10 models.
+
+## Test-phase script for the 10-member system (Dec 27, `src/run_test.py`)
+Put the test file at `data/raw/test.csv` (id, prompt), then one command: `python -I -X utf8 src/run_test.py --split test`.
+
+- Order: Qwen3.5 twins first (single-model fallback, dev-test 93.24), then the other train-only members, then the train+dev ones. Checked zips after 1, 5 and 10 members.
+- Expected time for 30,000 prompts, calculated from the Dec 25 timings: about 2.3 h to the first zip, about 24.5 h in all. The full run has not been done in one go.
+- Averaging check on all of dev-test, from saved predictions: 0 of 10,000 labels differ from the submitted zips for 1, 5 and 10 members (93.24 / 94.54 / 94.92).
+- Rehearsal, all 10 members from the adapters on 71 dev-test prompts (18 min): 0 averaged labels differ after 1, 5 or 10 members. Alone, 9 members differ in 0 labels and Gemma-3 train-only in 1 (max score change 0.03 over all members).
+- The first rehearsal attempt crashed while loading weights (exit code 0xC0000409, cause unknown); the same command then worked. A failed member is now retried up to 3 times, and finished steps are kept.
+- It stops on wrong columns, repeated ids, or a test file that changed after the run started.

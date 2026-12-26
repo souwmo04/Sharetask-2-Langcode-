@@ -40,8 +40,9 @@ S = "devtest"
 SAVED = common.PREDS
 
 
-def member(out, smoke, run, model, fit, bs):
-    """All steps of one member in this process, with common.PREDS redirected and the model loaded once."""
+def member(out, smoke, run, model, fit, bs, S=S):
+    """All steps of one member on split S in this process, with common.PREDS redirected and the model loaded once.
+    A step counts as finished only if times.csv has its record, which is written after its output file."""
     common.PREDS = out
     if smoke:
         load, cache = common.load_split, {}
@@ -80,6 +81,9 @@ def member(out, smoke, run, model, fit, bs):
             f.write(f"{run},{step},{sec:.1f}\n")
         print(f"  done {step}: {sec:.0f}s", flush=True)
 
+    with open(os.path.join(out, "times.csv")) as f:
+        finished = {tuple(line.split(",")[:2]) for line in f}
+
     c = ["--run", run, "--model", model, "--adapter", f"models/{run}", "--eval_bs", bs]
     w = run + "_winstack"
     for step, target, script, argv in [
@@ -90,7 +94,7 @@ def member(out, smoke, run, model, fit, bs):
         ("puzzle", f"{run}/{S}_dec2.csv", "score_decoded.py", c + ["--kind", "g2", "--splits", S]),
         ("merge", f"{w}_dec2/{S}.csv", "make_decoded_run.py", ["--win_run", w, "--base_run", run, "--splits", S]),
     ]:
-        if os.path.exists(os.path.join(out, target)):
+        if (run, step) in finished and os.path.exists(os.path.join(out, target)):
             print(f"  skip {step} (done)", flush=True)
             continue
         before, t0 = spent["load"], time.time()
@@ -130,7 +134,7 @@ def compare(out, run):
 
 def main():
     if len(sys.argv) > 1 and sys.argv[1] == "_member":
-        return member(sys.argv[2], sys.argv[3] == "1", *sys.argv[4:8])
+        return member(sys.argv[2], sys.argv[3] == "1", *sys.argv[4:9])
     a = argparse.ArgumentParser()
     a.add_argument("--smoke", action="store_true")
     a.add_argument("--members", nargs="+", choices=[m[0] for m in MEMBERS])
